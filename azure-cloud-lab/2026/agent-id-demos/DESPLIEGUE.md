@@ -66,40 +66,42 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1   # .venv, dependencias, .e
 notepad .env                                            # TENANT_ID, SUBSCRIPTION_ID, NAME_SUFFIX (marcadas con «←»)
 az login --tenant <TENANT_ID>
 az account set --subscription <SUBSCRIPTION_ID>
-agentid check
+python -m agentid check
 ```
 
-Sin el script: `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1` y `pip install -r requirements-dev.txt` seguido de
-`pip install -e . --no-deps`. Todas las variables están explicadas en `.env.example`.
+Sin el script: `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1`, `pip install -r requirements-dev.txt` y
+`$env:PYTHONPATH = "$PWD\src"` (el script lo deja fijo con un `.pth` en `.venv`). No se instala el paquete con
+`pip install -e .` a propósito: generaría `.venv\Scripts\agentid.exe`, un lanzador sin firmar que App Control /
+Smart App Control bloquea. El CLI se ejecuta siempre como `python -m agentid`. Todas las variables están explicadas en `.env.example`.
 
 ---
 
 ## 3 · Despliegue
 
-`agentid desplegar` ejecuta los pasos 1–13 en orden. Paso a paso, por si uno falla o quieres repetirlo:
+`python -m agentid desplegar` ejecuta los pasos 1–13 en orden. Paso a paso, por si uno falla o quieres repetirlo:
 
 | # | Comando | Qué hace | Notas |
 |---|---|---|---|
-| 1 | `agentid infra` | `infra/main.bicep`: Storage `stfrasohome<sufijo>` (sin claves), contenedores `devoluciones`, `buzon-devoluciones` y `triage-resultados`, Log Analytics, entorno de Container Apps, ACR, MIs `id-fs-triage` e `id-frasohome-acrpull` y, si `DEPLOY_FOUNDRY=true`, cuenta + proyecto `fs-agentes-prj` + modelo | 5–10 min. Nuria recibe *Storage Blob Data Contributor* y *Foundry User* |
-| 2 | `agentid personas` | Jorge, Álvaro, Lucía, Marta y David con departamento y manager; grupos de M365 *Plataforma de agentes* y *Responsables de tienda* | Las contraseñas se muestran **una vez**. Usuarios que ya existan se reutilizan |
-| 3 | `agentid atributos` | Conjunto `FraSoHome`, atributo `Carril` con valores `Playground`, `Equipo`, `Produccion`, `Enterprise` | 403 = faltan los roles de atributos |
-| 4 | `agentid datos` | `devoluciones_online.csv` y `productos.csv` a `devoluciones`; 18 correos a `buzon-devoluciones` | Usa `--auth-mode login` (no hay claves) |
-| 5 | `agentid blueprint` | Blueprint **FraSoHome · Agentes de operaciones** (sponsor: grupo Plataforma; owners: Nuria y David), su principal y la **federated credential** sobre `id-fs-triage` | Sin secretos ni certificados |
-| 6 | `agentid identidad` | Identidad **fs-triage-devoluciones** hija del blueprint · sponsor Lucía · owner David · `Carril = Produccion` | |
-| 7 | `agentid rbac` | *Storage Blob Data Reader* en `buzon-devoluciones` y *Contributor* en `triage-resultados`, **a la identidad de agente** | Nunca a la MI |
-| 8 | `agentid imagenes` | `az acr build` de las dos apps | 2–4 min |
-| 9 | `agentid apps` | `infra/apps.bicep`: `ca-fs-devoluciones-mcp` (ingress público, `/mcp`) y `ca-fs-triage` (sin ingress) | Guarda la URL del MCP en el estado |
-| 10 | `agentid foundry conexion` | Conexión **fs-devoluciones-mcp**: *remote tool*, auth **identidad de agente**, audience `https://storage.azure.com` | Va por ARM (`az rest`): no necesita azd. Si falla, imprime los valores para el portal |
-| 11 | `agentid foundry agente` | Agente **frasohome-returns** con la herramienta MCP | Nace con identidad propia (modelo actual de Foundry) |
-| 12 | `agentid acceso` | **CA-AG-01** (activa) y **CA-AG-02** (report-only) | Estados en `.env` |
-| 13 | `agentid ciclo` | **LW-Mover-Sponsors**: mover por cambio de *department*, avisa al manager (cc Jorge) y a los co-sponsors | No transfiere: es la recomendación de la slide 28 |
+| 1 | `python -m agentid infra` | `infra/main.bicep`: Storage `stfrasohome<sufijo>` (sin claves), contenedores `devoluciones`, `buzon-devoluciones` y `triage-resultados`, Log Analytics, entorno de Container Apps, ACR, MIs `id-fs-triage` e `id-frasohome-acrpull` y, si `DEPLOY_FOUNDRY=true`, cuenta + proyecto `fs-agentes-prj` + modelo | 5–10 min. Nuria recibe *Storage Blob Data Contributor* y *Foundry User* |
+| 2 | `python -m agentid personas` | Jorge, Álvaro, Lucía, Marta y David con departamento y manager; grupos de M365 *Plataforma de agentes* y *Responsables de tienda* | Las contraseñas se muestran **una vez**. Usuarios que ya existan se reutilizan |
+| 3 | `python -m agentid atributos` | Conjunto `FraSoHome`, atributo `Carril` con valores `Playground`, `Equipo`, `Produccion`, `Enterprise` | 403 = faltan los roles de atributos |
+| 4 | `python -m agentid datos` | `devoluciones_online.csv` y `productos.csv` a `devoluciones`; 18 correos a `buzon-devoluciones` | Usa `--auth-mode login` (no hay claves) |
+| 5 | `python -m agentid blueprint` | Blueprint **FraSoHome · Agentes de operaciones** (sponsor: grupo Plataforma; owners: Nuria y David), su principal y la **federated credential** sobre `id-fs-triage` | Sin secretos ni certificados |
+| 6 | `python -m agentid identidad` | Identidad **fs-triage-devoluciones** hija del blueprint · sponsor Lucía · owner David · `Carril = Produccion` | |
+| 7 | `python -m agentid rbac` | *Storage Blob Data Reader* en `buzon-devoluciones` y *Contributor* en `triage-resultados`, **a la identidad de agente** | Nunca a la MI |
+| 8 | `python -m agentid imagenes` | `az acr build` de las dos apps | 2–4 min |
+| 9 | `python -m agentid apps` | `infra/apps.bicep`: `ca-fs-devoluciones-mcp` (ingress público, `/mcp`) y `ca-fs-triage` (sin ingress) | Guarda la URL del MCP en el estado |
+| 10 | `python -m agentid foundry conexion` | Conexión **fs-devoluciones-mcp**: *remote tool*, auth **identidad de agente**, audience `https://storage.azure.com` | Va por ARM (`az rest`): no necesita azd. Si falla, imprime los valores para el portal |
+| 11 | `python -m agentid foundry agente` | Agente **frasohome-returns** con la herramienta MCP | Nace con identidad propia (modelo actual de Foundry) |
+| 12 | `python -m agentid acceso` | **CA-AG-01** (activa) y **CA-AG-02** (report-only) | Estados en `.env` |
+| 13 | `python -m agentid ciclo` | **LW-Mover-Sponsors**: mover por cambio de *department*, avisa al manager (cc Jorge) y a los co-sponsors | No transfiere: es la recomendación de la slide 28 |
 
 ### Pasos manuales
 
 1. **Copilot Studio (puerta 1):** crea el Asistente de Devoluciones siguiendo [copilot-studio/README.md](copilot-studio/README.md)
-   y después `agentid copilot`.
-2. **Identidad compartida de Foundry (demo 2):** `agentid foundry identidades`, copia la identidad del proyecto en
-   `FOUNDRY_SHARED_IDENTITY_ID` y ejecuta `agentid foundry antes`. Deja el rol solo en la identidad compartida.
+   y después `python -m agentid copilot`.
+2. **Identidad compartida de Foundry (demo 2):** `python -m agentid foundry identidades`, copia la identidad del proyecto en
+   `FOUNDRY_SHARED_IDENTITY_ID` y ejecuta `python -m agentid foundry antes`. Deja el rol solo en la identidad compartida.
    > Con el modelo actual de Foundry, el agente nace con su propia identidad. La identidad compartida del proyecto
    > existe para los agentes del modelo anterior. Si en tu proyecto no aparece, crea un agente del modelo anterior
    > y usa su identidad como «la de desarrollo».
@@ -113,13 +115,13 @@ Sin el script: `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1` y `pip ins
 
 | Qué | Cómo | Resultado esperado |
 |---|---|---|
-| El agente propio pide token sin secretos | `agentid demo4 logs` | `✔ correo-00X.json → R04 Daño en transporte`… y «Resumen diario actualizado» |
+| El agente propio pide token sin secretos | `python -m agentid demo4 logs` | `✔ correo-00X.json → R04 Daño en transporte`… y «Resumen diario actualizado» |
 | Inicio de sesión del agente | Entra → Sign-in logs → filtro *Agent type = Agent Identity* | `fs-triage-devoluciones` con su blueprint padre |
-| Demo 2 falla como debe | `agentid foundry preguntar` | `MCP fs-devoluciones.devoluciones_online → ERROR 403 AuthorizationPermissionMismatch` |
-| Demo 2 se arregla | `agentid demo2 arreglar`, esperar ~5 min, `agentid foundry preguntar` | Recuento de devoluciones de iluminación por motivo |
-| Demo 4 bloquea | `agentid demo4 comprometer`, esperar, `agentid demo4 reiniciar`, `agentid demo4 logs` | `🛑 Entra ha denegado el token del agente: … 53003` |
-| Workflow | `agentid demo4 mover` | Correo en el buzón de Lucía (manager de Marta) y de Jorge (en copia) |
-| Todo vuelve al principio | `agentid ensayo reiniciar` | Marta sponsor, rol solo en la identidad compartida, sin riesgo |
+| Demo 2 falla como debe | `python -m agentid foundry preguntar` | `MCP fs-devoluciones.devoluciones_online → ERROR 403 AuthorizationPermissionMismatch` |
+| Demo 2 se arregla | `python -m agentid demo2 arreglar`, esperar ~5 min, `python -m agentid foundry preguntar` | Recuento de devoluciones de iluminación por motivo |
+| Demo 4 bloquea | `python -m agentid demo4 comprometer`, esperar, `python -m agentid demo4 reiniciar`, `python -m agentid demo4 logs` | `🛑 Entra ha denegado el token del agente: … 53003` |
+| Workflow | `python -m agentid demo4 mover` | Correo en el buzón de Lucía (manager de Marta) y de Jorge (en copia) |
+| Todo vuelve al principio | `python -m agentid ensayo reiniciar` | Marta sponsor, rol solo en la identidad compartida, sin riesgo |
 
 ---
 
@@ -128,22 +130,22 @@ Sin el script: `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1` y `pip ins
 | Cuándo | Qué |
 |---|---|
 | **Martes** | Grabar los dos clips: éxito de la demo 2 tras el RBAC (20") y bloqueo de la demo 4 (60"). Capturas de plan B (slides 37–40) |
-| **Jueves, 12:00** | `agentid ensayo reiniciar` y comprobar con `agentid ensayo estado` |
-| **Jueves, 15:30** | Asistente de Devoluciones: dos o tres preguntas en Teams como Álvaro (inicios de sesión recientes para la demo 1). `agentid demo4 logs`: el agente procesa correos |
+| **Jueves, 12:00** | `python -m agentid ensayo reiniciar` y comprobar con `python -m agentid ensayo estado` |
+| **Jueves, 15:30** | Asistente de Devoluciones: dos o tres preguntas en Teams como Álvaro (inicios de sesión recientes para la demo 1). `python -m agentid demo4 logs`: el agente procesa correos |
 | **Jueves, 16:30** | Ventanas de portal abiertas en el orden de las demos. Terminal con el venv activado y la fuente a 18 pt |
 
 ### Comandos en directo
 
 | Demo · beat | Comando |
 |---|---|
-| 2 · beat 1 | `agentid foundry preguntar` (o la pregunta en el playground) |
-| 2 · beat 3 | `agentid demo2 comando` imprime el `az role assignment create` con los IDs reales para teclearlo; `agentid demo2 arreglar` lo ejecuta |
-| 3 · beat 3 | `agentid demo4 logs` o el *Log stream* del portal |
+| 2 · beat 1 | `python -m agentid foundry preguntar` (o la pregunta en el playground) |
+| 2 · beat 3 | `python -m agentid demo2 comando` imprime el `az role assignment create` con los IDs reales para teclearlo; `python -m agentid demo2 arreglar` lo ejecuta |
+| 3 · beat 3 | `python -m agentid demo4 logs` o el *Log stream* del portal |
 | 4 · beat 1 | Va grabado. Para grabarlo: `demo4 comprometer` → esperar → `demo4 reiniciar` → `demo4 logs` |
-| 4 · beat 2 | `agentid demo4 mover` |
-| 4 · beat 3 | En el portal, o `agentid demo4 sponsors` |
+| 4 · beat 2 | `python -m agentid demo4 mover` |
+| 4 · beat 3 | En el portal, o `python -m agentid demo4 sponsors` |
 
-Después de la sesión: `agentid ensayo reiniciar` si vas a reutilizar el tenant, o `agentid cleanup --si`.
+Después de la sesión: `python -m agentid ensayo reiniciar` si vas a reutilizar el tenant, o `python -m agentid cleanup --si`.
 
 ---
 
@@ -153,19 +155,19 @@ Las dos Container Apps tienen una réplica siempre encendida, y es casi todo el 
 Páralas cuando no estés ensayando:
 
 ```powershell
-agentid pausa parar      # detiene ca-fs-devoluciones-mcp y ca-fs-triage
-agentid pausa estado     # Running / Stopped
-agentid pausa arrancar   # las vuelve a arrancar (la URL del MCP no cambia)
+python -m agentid pausa parar      # detiene ca-fs-devoluciones-mcp y ca-fs-triage
+python -m agentid pausa estado     # Running / Stopped
+python -m agentid pausa arrancar   # las vuelve a arrancar (la URL del MCP no cambia)
 ```
 
-`agentid ensayo reiniciar` las arranca si están paradas, así que el jueves a las 12:00 no hay que acordarse.
+`python -m agentid ensayo reiniciar` las arranca si están paradas, así que el jueves a las 12:00 no hay que acordarse.
 Lo demás apenas cuesta parado: ACR Basic (~0,15 €/día), Storage y Log Analytics. Foundry solo cobra por uso.
 
 ## 6 · Limpieza
 
 ```powershell
-agentid cleanup        # explica qué va a borrar
-agentid cleanup --si   # borra políticas, workflow, identidad, blueprint, usuarios y grupos creados, y el grupo de recursos
+python -m agentid cleanup        # explica qué va a borrar
+python -m agentid cleanup --si   # borra políticas, workflow, identidad, blueprint, usuarios y grupos creados, y el grupo de recursos
 ```
 
 No se borran: el atributo `FraSoHome.Carril` (Entra solo deja desactivarlo), los agentes de Copilot Studio y de
@@ -177,7 +179,7 @@ Foundry (se borran en sus portales; al borrar el de Copilot Studio se borra su A
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| `AADSTS700016` / `AADSTS7000112` al pedir T1 | La federated credential no apunta al `principalId` de `id-fs-triage`, o el blueprint está deshabilitado | `agentid blueprint` la revisa y la crea si falta |
+| `AADSTS700016` / `AADSTS7000112` al pedir T1 | La federated credential no apunta al `principalId` de `id-fs-triage`, o el blueprint está deshabilitado | `python -m agentid blueprint` la revisa y la crea si falta |
 | `AADSTS70021` en el paso 2 del token | El `subject` de la federated credential no coincide con la MI que usa el contenedor | Comprueba `AZURE_CLIENT_ID` de `ca-fs-triage` = client id de `id-fs-triage` |
 | 403 en Storage con el agente bien configurado | Propagación de RBAC | Espera 5–10 min. Por eso el éxito de la demo 2 va en clip |
 | CA-AG-01 no bloquea | El riesgo aún no ha llegado al acceso condicional: los primeros minutos alterna bloqueo y éxito | Compromete **al menos 10 min antes** de enseñarlo. `ca-fs-triage` renueva el token cada 120 s, no hace falta reiniciar |
@@ -186,7 +188,7 @@ Foundry (se borran en sus portales; al borrar el de Copilot Studio se borra su A
 | `403 … not licensed` / `Insufficient license` en `acceso`, `ciclo` o `demo4` | Faltan licencias (ver §1) | El CLI lo dice y sigue; activa la trial y repite el comando |
 | `python: can't open file '/app/main.py': Permission denied` en `ca-fs-triage` | Imagen construida desde un disco que deja los ficheros en modo 700 | Corregido: los Dockerfile hacen `chmod -R a+rX /app` |
 | `RequestConflict` en `aif-…/fs-agentes-prj` al desplegar | Modelo y proyecto a la vez sobre la misma cuenta | Corregido: el proyecto depende del modelo en `foundry.bicep` |
-| `agentid foundry …` encuentra 2 identidades | Hay otro agente con el mismo nombre en otro proyecto del tenant | Corregido: filtra por `<cuenta>-<proyecto>-`; si no, `FOUNDRY_AGENT_IDENTITY_ID` |
+| `python -m agentid foundry …` encuentra 2 identidades | Hay otro agente con el mismo nombre en otro proyecto del tenant | Corregido: filtra por `<cuenta>-<proyecto>-`; si no, `FOUNDRY_AGENT_IDENTITY_ID` |
 | `invalid_scope` en el login | El tenant no conoce algún permiso de Agent ID | El CLI reintenta con los mínimos; revisa la licencia de Agent 365 |
 
 ---
@@ -201,7 +203,7 @@ desarrollo con **Agent 365 + Microsoft 365 E5 (developer)** y suscripción de pa
 | Pieza | Resultado |
 |---|---|
 | Login de Graph con *Microsoft Graph Command Line Tools* y los 17 permisos | ✅ Consentimiento de una vez; el token trae todos los `scp` |
-| `infra/main.bicep` (base + Foundry) | ✅ Tras corregir la carrera modelo/proyecto. En suscripciones nuevas hay que registrar `Microsoft.App` (ahora lo hace `agentid infra`) |
+| `infra/main.bicep` (base + Foundry) | ✅ Tras corregir la carrera modelo/proyecto. En suscripciones nuevas hay que registrar `Microsoft.App` (ahora lo hace `python -m agentid infra`) |
 | `personas` · `atributos` · `datos` | ✅ Atributos solo con los roles de atributos asignados al admin (un Global Admin no los tiene) |
 | `blueprint` (v1.0 `POST /applications` + principal + federated credential) | ✅ |
 | `identidad` (beta `POST servicePrincipals/microsoft.graph.agentIdentity`) · owners · `Carril` | ✅ El `appId` de la identidad es su propio `id` |

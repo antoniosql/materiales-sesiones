@@ -43,14 +43,16 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 .\.venv\Scripts\Activate.ps1
 notepad .env                       # rellena lo marcado con «←»: TENANT_ID, SUBSCRIPTION_ID, NAME_SUFFIX
 az login --tenant <TENANT_ID>
-agentid check
-agentid desplegar
+python -m agentid check
+python -m agentid desplegar
 ```
 
-`setup.ps1` crea `.venv`, instala el CLI con sus dependencias, crea `.env` (desde `.env.example`) y `.vscode`
+`setup.ps1` crea `.venv`, instala las dependencias y registra `src\` en el entorno virtual (sin generar
+`agentid.exe`: App Control / Smart App Control bloquea ese lanzador sin firmar, así que el CLI se ejecuta como
+`python -m agentid`), crea `.env` (desde `.env.example`) y `.vscode`
 si no existen, inicializa Git, comprueba las herramientas de Azure y ejecuta las pruebas. En macOS o Linux, `./setup.sh`.
 
-`agentid desplegar` monta todo lo que tiene API, en orden. Lo que queda a mano (agente de Copilot Studio,
+`python -m agentid desplegar` monta todo lo que tiene API, en orden. Lo que queda a mano (agente de Copilot Studio,
 licencias y política de inactividad por defecto), los permisos necesarios, el ensayo y la limpieza están en
 **[DESPLIEGUE.md](DESPLIEGUE.md)**.
 
@@ -58,17 +60,17 @@ licencias y política de inactividad por defecto), los permisos necesarios, el e
 
 | Comando | Qué hace |
 |---|---|
-| `agentid check` | Requisitos: variables, herramientas, sesión de Azure y de Graph |
-| `agentid desplegar` | Todo, en orden: infra → personas → atributo → datos → blueprint → identidad → RBAC → imágenes → apps → Foundry → acceso condicional → ciclo de vida |
-| `agentid infra` · `personas` · `atributos` · `datos` · `blueprint` · `identidad` · `rbac` · `imagenes` · `apps` | Cada paso por separado |
-| `agentid copilot` | Puerta 1: sponsor Marta R. y carril del Asistente de Devoluciones |
-| `agentid foundry identidades` · `conexion` · `agente` · `antes` · `preguntar` | Puerta 2 |
-| `agentid acceso` · `ciclo` | CA-AG-01, CA-AG-02 y LW-Mover-Sponsors |
-| `agentid demo2 comando` · `arreglar` · `deshacer` | Demo 2 en directo |
-| `agentid demo4 comprometer` · `reiniciar` · `logs` · `mover` · `sponsors` · `descartar` | Demo 4 en directo |
-| `agentid ensayo estado` · `reiniciar` | Foto del escenario y vuelta al estado de partida |
-| `agentid pausa parar` · `arrancar` · `estado` | Para o arranca las dos Container Apps: sin coste de cómputo entre ensayos |
-| `agentid cleanup --si` | Borra solo lo que crearon estos scripts |
+| `python -m agentid check` | Requisitos: variables, herramientas, sesión de Azure y de Graph |
+| `python -m agentid desplegar` | Todo, en orden: infra → personas → atributo → datos → blueprint → identidad → RBAC → imágenes → apps → Foundry → acceso condicional → ciclo de vida |
+| `python -m agentid infra` · `personas` · `atributos` · `datos` · `blueprint` · `identidad` · `rbac` · `imagenes` · `apps` | Cada paso por separado |
+| `python -m agentid copilot` | Puerta 1: sponsor Marta R. y carril del Asistente de Devoluciones |
+| `python -m agentid foundry identidades` · `conexion` · `agente` · `antes` · `preguntar` | Puerta 2 |
+| `python -m agentid acceso` · `ciclo` | CA-AG-01, CA-AG-02 y LW-Mover-Sponsors |
+| `python -m agentid demo2 comando` · `arreglar` · `deshacer` | Demo 2 en directo |
+| `python -m agentid demo4 comprometer` · `reiniciar` · `logs` · `mover` · `sponsors` · `descartar` | Demo 4 en directo |
+| `python -m agentid ensayo estado` · `reiniciar` | Foto del escenario y vuelta al estado de partida |
+| `python -m agentid pausa parar` · `arrancar` · `estado` | Para o arranca las dos Container Apps: sin coste de cómputo entre ensayos |
+| `python -m agentid cleanup --si` | Borra solo lo que crearon estos scripts |
 
 > ⚠️ Varias APIs de Agent ID están en beta. Donde una llamada falla, el comando no se detiene: indica cómo
 > hacer ese paso en el portal. La lista de comprobaciones está en DESPLIEGUE.md, §8.

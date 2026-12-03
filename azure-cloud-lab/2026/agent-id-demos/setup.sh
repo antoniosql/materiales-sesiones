@@ -11,8 +11,11 @@ PY=$(command -v python3 || command -v python) || { echo "No encuentro Python 3.1
 
 [ -d .venv ] || "$PY" -m venv .venv
 .venv/bin/python -m pip install --upgrade pip --quiet
-.venv/bin/python -m pip install -e '.[foundry,dev]' --quiet
-echo "✔ dependencias instaladas en .venv"
+.venv/bin/python -m pip install -r requirements-dev.txt --quiet
+# Sin ejecutable `agentid`: se usa `python -m agentid` (src/ va al path del venv con un .pth)
+.venv/bin/python -m pip show agentid-demos >/dev/null 2>&1 && .venv/bin/python -m pip uninstall -y agentid-demos --quiet
+echo "$(pwd)/src" > "$(.venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")/agentid-demos.pth"
+echo "✔ dependencias instaladas en .venv (CLI: python -m agentid)"
 
 [ -f .env ] || { cp .env.example .env; echo "✔ .env creado desde .env.example"; }
 grep -E '^(TENANT_ID|SUBSCRIPTION_ID|NAME_SUFFIX)=\s*$' .env >/dev/null && echo "⚠ rellena TENANT_ID, SUBSCRIPTION_ID y NAME_SUFFIX en .env" || true
@@ -27,4 +30,4 @@ fi
 command -v az >/dev/null && echo "✔ Azure CLI" || echo "⚠ instala Azure CLI"
 
 [ "$SIN_PRUEBAS" -eq 1 ] || .venv/bin/python -m pytest -q
-echo -e "\nSiguiente: source .venv/bin/activate && agentid check"
+echo -e "\nSiguiente: source .venv/bin/activate && python -m agentid check"

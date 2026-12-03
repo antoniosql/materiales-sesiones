@@ -37,7 +37,7 @@ def demo4_comprometer(ctx: Ctx) -> None:
     ctx.graph(*SCOPES_RIESGO).post("identityProtection/riskyAgents/confirmCompromised",
                                    {"agentIds": [ident]}, version="beta")
     print(f"  ⚠ {ctx.esc['agentes']['triage']['nombre']} confirmado como comprometido → riesgo alto")
-    print("  Siguiente: `agentid demo4 reiniciar` para que pida un token nuevo y CA-AG-01 lo bloquee.")
+    print("  Siguiente: `python -m agentid demo4 reiniciar` para que pida un token nuevo y CA-AG-01 lo bloquee.")
 
 
 def demo4_descartar(ctx: Ctx) -> None:

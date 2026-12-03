@@ -46,7 +46,7 @@ class Ctx:
         g = self.graph("Group.ReadWrite.All")
         res = g.get(f"groups?$filter=mailNickname eq '{alias}'&$select=id")["value"]
         if not res:
-            raise RuntimeError(f"No existe el grupo {alias}: ejecuta `agentid personas`.")
+            raise RuntimeError(f"No existe el grupo {alias}: ejecuta `python -m agentid personas`.")
         return res[0]["id"]
 
     def principal(self, ref: str) -> tuple[str, str]:

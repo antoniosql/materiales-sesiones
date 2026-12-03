@@ -71,7 +71,7 @@ def desplegar(ctx: Ctx) -> None:
 def ejecutar_para(ctx: Ctx, persona: str) -> None:
     wid = ctx.estado.id("workflow")
     if not wid:
-        raise RuntimeError("No hay workflow: ejecuta `agentid ciclo`.")
+        raise RuntimeError("No hay workflow: ejecuta `python -m agentid ciclo`.")
     uid = ctx.usuario_id(persona)
     ctx.graph(*SCOPES).post(f"{RUTA}/{wid}/activate", {"subjects": [{"id": uid}]})
     print(f"  ▶ {ctx.esc['workflow']['nombre']} ejecutado bajo demanda para {ctx.esc['personas'][persona]['nombre']}")

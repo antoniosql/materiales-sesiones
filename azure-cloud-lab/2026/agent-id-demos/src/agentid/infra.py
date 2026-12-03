@@ -20,6 +20,18 @@ def _salidas(despliegue: dict) -> dict:
     return {k: v["value"] for k, v in (despliegue.get("properties", {}).get("outputs") or {}).items()}
 
 
+def _purgar_foundry_borrada(nombre: str) -> None:
+    """Borrar el grupo deja la cuenta de Foundry en borrado temporal (48 h) y el Bicep falla con
+    FlagMustBeSetForRestore. Se purga para recrearla limpia con el mismo nombre."""
+    borradas = az("cognitiveservices", "account", "list-deleted",
+                  "--query", f"[?name=='{nombre}'].{{id:id, location:location}}") or []
+    for b in borradas:
+        rg = b["id"].split("/resourceGroups/")[1].split("/")[0]
+        print(f"  · purgando la cuenta de Foundry {nombre} en borrado temporal ({rg}, {b['location']})…")
+        az("cognitiveservices", "account", "purge", "--name", nombre, "--resource-group", rg,
+           "--location", b["location"], salida_json=False)
+
+
 def desplegar(ctx: Ctx) -> None:
     s = ctx.s
     if s.subscription_id:
@@ -33,6 +45,8 @@ def desplegar(ctx: Ctx) -> None:
     az("group", "create", "--name", s.resource_group, "--location", s.location,
        "--tags", "evento=azure-cloud-lab-2026", "escenario=frasohome")
     ctx.estado.registrar("resource_group", s.resource_group, creado=not existia)
+    if s.deploy_foundry:
+        _purgar_foundry_borrada(f"aif-frasohome-{s.name_suffix}")
     yo = az("ad", "signed-in-user", "show", "--query", "id")
     print(f"  · desplegando infra/main.bicep en {s.resource_group} ({s.location})… (5–10 min)")
     d = az("deployment", "group", "create", "--resource-group", s.resource_group, "--name", "agentid-infra",
@@ -95,7 +109,7 @@ def rbac_triage(ctx: Ctx) -> None:
     infra = ctx.estado.get("infra") or {}
     ident = ctx.estado.id("identidad:triage")
     if not ident:
-        raise RuntimeError("Falta la identidad de agente: ejecuta `agentid identidad`.")
+        raise RuntimeError("Falta la identidad de agente: ejecuta `python -m agentid identidad`.")
     for r in ctx.esc["agentes"]["triage"]["roles"]:
         asignar_rol(ident, r["rol"], ambito_contenedor(infra["storageAccountId"], r["contenedor"]))
         print(f"  = {r['rol']} sobre «{r['contenedor']}» → {ctx.esc['agentes']['triage']['nombre']}")
@@ -106,7 +120,7 @@ def apps(ctx: Ctx) -> None:
     triage = ctx.estado.get("identidad:triage") or {}
     bp = ctx.estado.get("blueprint") or {}
     if not (imgs and triage and bp):
-        raise RuntimeError("Faltan imágenes, blueprint o identidad: `agentid imagenes`, `blueprint`, `identidad`.")
+        raise RuntimeError("Faltan imágenes, blueprint o identidad: `python -m agentid imagenes`, `blueprint`, `identidad`.")
     print("  · desplegando infra/apps.bicep…")
     d = az("deployment", "group", "create", "--resource-group", s.resource_group, "--name", "agentid-apps",
            "--template-file", str(RAIZ / "infra" / "apps.bicep"), "--parameters",
@@ -125,7 +139,7 @@ def apps(ctx: Ctx) -> None:
 def reiniciar_triage(ctx: Ctx) -> None:
     rg = ctx.s.resource_group
     if _estado_app(rg, "ca-fs-triage") == "Stopped":
-        print("  · ca-fs-triage estaba parada (`agentid pausa parar`): la arranco")
+        print("  · ca-fs-triage estaba parada (`python -m agentid pausa parar`): la arranco")
         arrancar_apps(ctx)
         return
     revisiones = az("containerapp", "revision", "list", "--name", "ca-fs-triage", "--resource-group", rg,
@@ -192,7 +206,7 @@ def parar_apps(ctx: Ctx) -> None:
         _accion_app(ctx, nombre, "stop")
         print(f"  ■ {nombre} parada")
     print("\n  Sigue costando poco: ACR Basic (~0,15 €/día), Storage y Log Analytics. Foundry solo cobra por uso.\n"
-          "  Para volver: `agentid pausa arrancar` (o `agentid ensayo reiniciar`, que también las arranca).")
+          "  Para volver: `python -m agentid pausa arrancar` (o `python -m agentid ensayo reiniciar`, que también las arranca).")
 
 
 def arrancar_apps(ctx: Ctx) -> None:
@@ -202,7 +216,7 @@ def arrancar_apps(ctx: Ctx) -> None:
     for nombre in APPS:
         estado = _estado_app(rg, nombre)
         if estado == "no existe":
-            raise RuntimeError(f"No existe {nombre} en {rg}: ejecuta `agentid apps`.")
+            raise RuntimeError(f"No existe {nombre} en {rg}: ejecuta `python -m agentid apps`.")
         if estado == "Running":
             print(f"  = {nombre} ya estaba en marcha")
             continue

@@ -30,10 +30,10 @@ def _desplegar(ctx: Ctx) -> None:
         print(f"\n[{i}/{len(pasos)}] {titulo}")
         paso(ctx)
     print("\nQueda a mano (ver DESPLIEGUE.md):\n"
-          "  1. Crear el Asistente de Devoluciones en Copilot Studio y luego `agentid copilot`.\n"
-          "  2. `agentid foundry identidades` → FOUNDRY_SHARED_IDENTITY_ID en .env → `agentid foundry antes`.\n"
+          "  1. Crear el Asistente de Devoluciones en Copilot Studio y luego `python -m agentid copilot`.\n"
+          "  2. `python -m agentid foundry identidades` → FOUNDRY_SHARED_IDENTITY_ID en .env → `python -m agentid foundry antes`.\n"
           "  3. Activar la política de inactividad por defecto y las licencias.\n"
-          "  4. `agentid ensayo reiniciar` antes de cada ensayo.")
+          "  4. `python -m agentid ensayo reiniciar` antes de cada ensayo.")
 
 
 def _cleanup(ctx: Ctx, args) -> None:
@@ -50,13 +50,13 @@ def _cleanup(ctx: Ctx, args) -> None:
             ayuda = f"\n{AYUDA_LICENCIA}" if isinstance(e, GraphError) and e.sin_licencia else ""
             print(f"  ✘ {paso.__module__.split('.')[-1]}: {e}{ayuda}")
     if fallos:
-        print(f"\n⚠ {fallos} paso(s) con error. Repite `agentid cleanup --si`: lo ya borrado se salta.")
+        print(f"\n⚠ {fallos} paso(s) con error. Repite `python -m agentid cleanup --si`: lo ya borrado se salta.")
     print("\nEl atributo FraSoHome.Carril no se puede borrar (Entra solo permite desactivarlo) y el agente de Copilot "
           "Studio y el de Foundry se borran desde sus portales.")
 
 
 def main(argv: list[str] | None = None) -> None:
-    p = argparse.ArgumentParser(prog="agentid", description=__doc__)
+    p = argparse.ArgumentParser(prog="python -m agentid", description=__doc__)
     p.add_argument("--env", help="ruta del .env (por defecto, el de la raíz)")
     sub = p.add_subparsers(dest="cmd", required=True)
 

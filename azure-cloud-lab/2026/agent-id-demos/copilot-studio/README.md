@@ -1,6 +1,6 @@
 # Puerta 1 · Asistente de Devoluciones (Copilot Studio)
 
-El agente de Copilot Studio no se crea por script: se monta en el portal y luego `agentid copilot` le pone el
+El agente de Copilot Studio no se crea por script: se monta en el portal y luego `python -m agentid copilot` le pone el
 estado de partida de la demo 1 (sponsor Marta R. y `FraSoHome.Carril = Produccion`).
 
 ## 1 · Crear el agente
@@ -21,11 +21,11 @@ Power Platform admin center: es lo que se cuenta en la demo («lo migró Nuria e
 ## 2 · Dejarlo como en la demo 1
 
 ```powershell
-agentid copilot
+python -m agentid copilot
 ```
 
 Busca la identidad por nombre visible. Si encuentra varias o ninguna, copia su object ID desde Copilot Studio →
 **Settings → Advanced → Metadata → Entra Agent ID** a `COPILOT_AGENT_IDENTITY_ID` en `.env` y repite.
 
-En la demo 4, `agentid demo4 sponsors` cambia sus sponsors a **Jorge P.** + grupo **FraSoHome · Responsables de
-tienda**, y `agentid ensayo reiniciar` vuelve a dejar a Marta.
+En la demo 4, `python -m agentid demo4 sponsors` cambia sus sponsors a **Jorge P.** + grupo **FraSoHome · Responsables de
+tienda**, y `python -m agentid ensayo reiniciar` vuelve a dejar a Marta.

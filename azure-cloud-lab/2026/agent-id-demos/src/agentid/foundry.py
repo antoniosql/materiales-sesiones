@@ -16,7 +16,7 @@ AUDIENCE = "https://storage.azure.com"
 def endpoint(ctx: Ctx) -> str:
     ep = ctx.s.foundry_project_endpoint or (ctx.estado.get("infra") or {}).get("foundryProjectEndpoint")
     if not ep:
-        raise RuntimeError("Falta el endpoint del proyecto: FOUNDRY_PROJECT_ENDPOINT o `agentid infra` con DEPLOY_FOUNDRY=true.")
+        raise RuntimeError("Falta el endpoint del proyecto: FOUNDRY_PROJECT_ENDPOINT o `python -m agentid infra` con DEPLOY_FOUNDRY=true.")
     return ep
 
 
@@ -59,7 +59,7 @@ def identidad_agente(ctx: Ctx) -> str:
         res = [i for i in res if (i.get("displayName") or "").lower().startswith(prefijo)]
     if len(res) != 1:
         raise RuntimeError(f"Encuentro {len(res)} identidades para «{nombre}». Pon la buena en FOUNDRY_AGENT_IDENTITY_ID "
-                           "(`agentid foundry identidades`).")
+                           "(`python -m agentid foundry identidades`).")
     return res[0]["id"]
 
 
@@ -76,7 +76,7 @@ def conexion(ctx: Ctx) -> None:
     f = ctx.esc["foundry"]
     url = (ctx.estado.get("apps") or {}).get("mcpUrl")
     if not url:
-        raise RuntimeError("Falta la URL del servidor MCP: ejecuta antes `agentid apps`.")
+        raise RuntimeError("Falta la URL del servidor MCP: ejecuta antes `python -m agentid apps`.")
     cuerpo = {"properties": {"category": "RemoteTool", "authType": "AgenticIdentityToken", "audience": AUDIENCE,
                              "target": url, "isSharedToAll": False, "metadata": {}}}
     try:
@@ -136,7 +136,7 @@ def antes(ctx: Ctx) -> None:
     compartida = ctx.s.foundry_shared_identity_id
     if not compartida:
         raise RuntimeError("Pon la identidad compartida del proyecto en FOUNDRY_SHARED_IDENTITY_ID "
-                           "(`agentid foundry identidades`).")
+                           "(`python -m agentid foundry identidades`).")
     propia = identidad_agente(ctx)
     asignar_rol(compartida, ROL, _ambito(ctx))
     quitado = quitar_rol(propia, ROL, _ambito(ctx))

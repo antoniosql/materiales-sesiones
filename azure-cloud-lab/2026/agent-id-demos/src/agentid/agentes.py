@@ -75,7 +75,7 @@ def blueprint(ctx: Ctx) -> dict:
     infra = ctx.estado.get("infra") or {}
     mi_principal = infra.get("triageIdentityPrincipalId")
     if not mi_principal:
-        raise RuntimeError("Falta la managed identity id-fs-triage: ejecuta antes `agentid infra`.")
+        raise RuntimeError("Falta la managed identity id-fs-triage: ejecuta antes `python -m agentid infra`.")
 
     existentes = g.get(f"applications/microsoft.graph.agentIdentityBlueprint?$filter=displayName eq "
                        f"'{t['blueprint']}'&$select=id,appId,displayName")["value"]
@@ -118,7 +118,7 @@ def identidad_triage(ctx: Ctx) -> dict:
     t = ctx.esc["agentes"]["triage"]
     bp_app = (ctx.estado.get("blueprint") or {}).get("appId")
     if not bp_app:
-        raise RuntimeError("Falta el blueprint: ejecuta antes `agentid blueprint`.")
+        raise RuntimeError("Falta el blueprint: ejecuta antes `python -m agentid blueprint`.")
     candidatas = [i for i in buscar_identidad(ctx, t["nombre"]) if i.get("agentIdentityBlueprintId") == bp_app]
     if candidatas:
         ident, creado = candidatas[0], False

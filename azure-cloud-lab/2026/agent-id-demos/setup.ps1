@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   1. Comprueba Python 3.10+ y crea .venv en la raíz del repositorio.
-  2. Instala el CLI `agentid` en modo editable con los extras de Foundry y de pruebas.
+  2. Instala las dependencias (requirements-dev.txt) y registra src\ en .venv con un .pth, sin generar
+     agentid.exe (App Control / Smart App Control bloquea esos lanzadores sin firmar). Se usa `python -m agentid`.
   3. Crea .env a partir de .env.example y .vscode a partir de config\vscode si no existen.
   4. Inicializa el repositorio Git con un primer commit si todavía no lo es (-SinGit para saltarlo).
   5. Comprueba Azure CLI, Bicep y Azure Developer CLI.
@@ -41,9 +42,15 @@ $venvPy = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 
 Paso 'Dependencias (agentid + Foundry + pruebas)'
 & $venvPy -m pip install --upgrade pip --quiet
-& $venvPy -m pip install -e '.[foundry,dev]' --quiet
+& $venvPy -m pip install -r requirements-dev.txt --quiet
 if ($LASTEXITCODE -ne 0) { throw 'pip install ha fallado.' }
-Ok 'instaladas'
+# Si una versión anterior instaló el paquete (y con él .venv\Scripts\agentid.exe), se quita
+& $venvPy -c "import importlib.metadata as m, sys; sys.exit(0 if any(d.metadata['Name'] == 'agentid-demos' for d in m.distributions()) else 1)"
+if ($LASTEXITCODE -eq 0) { & $venvPy -m pip uninstall -y agentid-demos --quiet; Ok 'quitado agentid.exe de una instalación anterior' }
+# src\ en el path del entorno virtual: `python -m agentid` funciona desde cualquier carpeta
+$sitePackages = & $venvPy -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
+Set-Content -Path (Join-Path $sitePackages 'agentid-demos.pth') -Value (Join-Path $PSScriptRoot 'src') -Encoding ascii
+Ok 'instaladas (ejecuta el CLI con: python -m agentid)'
 
 # --- 3 · Variables de entorno ---------------------------------------------------------------
 Paso 'Fichero .env'
@@ -93,5 +100,5 @@ Write-Host "`nListo. Siguientes pasos:" -ForegroundColor Cyan
 Write-Host '  .\.venv\Scripts\Activate.ps1'
 Write-Host '  notepad .env                  # TENANT_ID, SUBSCRIPTION_ID, NAME_SUFFIX…'
 Write-Host '  az login --tenant <TENANT_ID>'
-Write-Host '  agentid check'
-Write-Host '  agentid desplegar'
+Write-Host '  python -m agentid check'
+Write-Host '  python -m agentid desplegar'
