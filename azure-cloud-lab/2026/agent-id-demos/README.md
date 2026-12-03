@@ -20,6 +20,7 @@ entra-agent-id-demos/
 ├── setup.ps1 · setup.sh          entorno virtual, dependencias, .env, Git y comprobaciones
 ├── .env.example                  todas las variables, explicadas (setup copia a .env)
 ├── requirements*.txt             dependencias, por si no usas pyproject
+├── demos/                        paso a paso de cada demo, con la teoría (conceptos.md: blueprint, ids, atributos…)
 ├── config/escenario.yaml         personas, grupos, carriles, agentes, políticas y workflow
 ├── config/vscode/                ajustes de VS Code (setup los copia a .vscode)
 ├── infra/                        Bicep: main.bicep (base + Foundry opcional) y apps.bicep (Container Apps)

@@ -43,8 +43,11 @@ def identidades(ctx: Ctx) -> None:
     if not filas:
         print("  No encuentro identidades con el nombre del proyecto o del agente. Búscalas en Entra → Agent ID.")
     for i in filas:
-        print(f"  {i['id']}  {i.get('displayName')}  (blueprint {i.get('agentIdentityBlueprintId')})")
-    print("\n  Copia la del proyecto en FOUNDRY_SHARED_IDENTITY_ID y la del agente en FOUNDRY_AGENT_IDENTITY_ID.")
+        nombre = i.get("displayName") or ""
+        clave = ("FOUNDRY_SHARED_IDENTITY_ID" if nombre.lower() == f"{prefijo}agentidentity"
+                 else "FOUNDRY_AGENT_IDENTITY_ID")
+        print(f"  {clave}={i['id']}    # {nombre}")
+    print("\n  Copia estas líneas en el .env (el id de la identidad, no el appId de su blueprint).")
 
 
 def identidad_agente(ctx: Ctx) -> str:
@@ -162,7 +165,12 @@ def eliminar(ctx: Ctx) -> None:
     for i in filas:
         g.delete(f"servicePrincipals/{i['id']}", version="beta")
         print(f"  − identidad {i['displayName']}")
-    for bp in {i.get("agentIdentityBlueprintId") for i in filas if i.get("agentIdentityBlueprintId")}:
+    # También los blueprints sin identidades: si queda uno huérfano, Foundry lo reutiliza al recrear el agente
+    # con el mismo nombre y apunta a una identidad que ya no existe («Status unavailable» en el portal).
+    huerfanos = g.get("applications/microsoft.graph.agentIdentityBlueprint?$filter=startswith(displayName,"
+                      f"'{prefijo}')&$select=appId")["value"]
+    blueprints = {i.get("agentIdentityBlueprintId") for i in filas if i.get("agentIdentityBlueprintId")}
+    for bp in blueprints | {b["appId"] for b in huerfanos}:
         try:
             g.delete(f"applications(appId='{bp}')")
             print(f"  − blueprint de Foundry {bp}")
