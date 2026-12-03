@@ -220,7 +220,7 @@ Slide 14 de separador durante 3 segundos, y a la ventana.
 
 ### Montaje
 
-- Ventana 2: **Entra admin center** → *Agent ID* → *All agent identities*, ya filtrado por `FS-Copilot-Devoluciones`.
+- Ventana 2: **Entra admin center** → *Agent ID* → *All agent identities*, ya filtrado por *Asistente de Devoluciones FraSoHome*.
 - Ventana 3: **Entra admin center** → *Users* → **Marta R.**, en la pestaña de propiedades.
 - Ventana 4: **Sign-in logs**, filtrados por *Agent type = Agent Identity* y las últimas 24 h.
 
@@ -245,7 +245,7 @@ Abre un evento y señala el blueprint padre. Sin más.
 
 ### Beat 3 · 1'00" · El giro
 
-Ventana 3. Marta R. → **Department: e-commerce**. Manager: el responsable de e-commerce.
+Ventana 3. Marta R. → **Department: e-commerce**. Manager: Lucía M., responsable de atención al cliente de e-commerce.
 
 > *"Marta sigue en la empresa. Su cuenta está activa. Para Entra, este agente tiene sponsor y todo está en verde. Pero Marta pasó a e-commerce en julio. Nadie le dijo a este agente que su sponsor ya no trabaja en tiendas."*
 
@@ -290,7 +290,7 @@ Slide 17 de separador.
 ### Montaje
 
 - Ventana 5: **Foundry portal** → proyecto `fs-agentes-prj` → agente **`frasohome-returns`**, en el playground. Lleva la herramienta MCP `fs-devoluciones-mcp`, que lee las devoluciones online de un Storage Account.
-- Ventana 6: **Azure portal** → `stfrasohomeops` → contenedor `devoluciones` → *Access control (IAM)* → *Role assignments*.
+- Ventana 6: **Azure portal** → `stfrasohome<sufijo>` → contenedor `devoluciones` → *Access control (IAM)* → *Role assignments*.
 - Ventana 7: terminal con `az` ya autenticado como Nuria.
 - Clip de 20": la misma pregunta respondida correctamente, con el reloj visible.
 
@@ -382,7 +382,7 @@ Slide 21 de separador.
 
 ### Montaje
 
-- Ventana 8: **Entra admin center** → *Agent ID* → *Agent identity blueprints* → **`bp-frasohome-operaciones`**.
+- Ventana 8: **Entra admin center** → *Agent ID* → *Agent identity blueprints* → **FraSoHome · Agentes de operaciones**.
 - Ventana 9: **VS Code** con `fs-triage-devoluciones/identity.py` (las 25 líneas que piden el token).
 - Ventana 10: **Azure portal** → Container App `ca-fs-triage` → *Log stream*.
 - Ventana 11: **Microsoft 365 admin center** → *Agents* → registro de agentes.
@@ -501,7 +501,7 @@ Tareas de Lifecycle Workflows para sponsors, disponibles en workflows de **mover
 | Avisar a los co-sponsors | ✅ | ✅ |
 | Transferir los sponsorships al manager | ⚠️ Mi opinión: no | ✅ |
 
-> *"Mi recomendación es concreta: en un leaver, transferid al manager. En un mover, no: avisad. Si Marta pasa a e-commerce y transferís, el agente de tiendas acaba con el jefe de e-commerce como sponsor. Habéis cambiado una incidencia por otra."*
+> *"Mi recomendación es concreta: en un leaver, transferid al manager. En un mover, no: avisad. Si Marta pasa a e-commerce y transferís, el agente de tiendas acaba con la responsable de e-commerce como sponsor. Habéis cambiado una incidencia por otra."*
 
 > *"Porque, insisto, un agente sin sponsor no es un agente: es una incidencia esperando fecha."*
 
@@ -527,8 +527,8 @@ Slide 30 de separador.
 - Clip de 60" del beat 1 (grabado con el reloj visible).
 - Ventana 12: **Entra** → *Conditional Access* → política **CA-AG-01**, abierta.
 - Ventana 13: **Entra** → *ID Governance* → *Lifecycle Workflows* → workflow **LW-Mover-Sponsors**.
-- Ventana 14: **Outlook web**, perfil de navegador del manager de Marta (Jorge P., director de operaciones de tienda) **o** del co-sponsor.
-- Ventana 15: **Entra** → identidad `FS-Copilot-Devoluciones` → *Sponsors*.
+- Ventana 14: **Outlook web**, perfil de navegador de **Lucía M.** (manager de Marta) **o** de **Jorge P.** (director de operaciones de tienda, en copia).
+- Ventana 15: **Entra** → identidad *Asistente de Devoluciones FraSoHome* → *Sponsors*.
 
 ### Beat 1 · 1'30" · El agente se tuerce (clip)
 
@@ -550,13 +550,13 @@ Ventana 13. **LW-Mover-Sponsors**: disparador por cambio de *Department*. Tareas
 
 *Run on demand* para Marta R.
 
-Ventana 14. Llega el correo: *"Se ha producido un cambio en el sponsor del agente FS-Copilot-Devoluciones…"*.
+Ventana 14. Llega el correo a Lucía, con copia a Jorge: *"Marta R. ha cambiado de departamento: revisa sus agentes"*.
 
 > *"El correo llega a alguien de tiendas que puede decidir. Que es exactamente lo que no pasó en julio."*
 
 ### Beat 3 · 1'00" · El arreglo de verdad
 
-Ventana 15. Sponsors de `FS-Copilot-Devoluciones`:
+Ventana 15. Sponsors del *Asistente de Devoluciones FraSoHome*:
 
 - Quitas a Marta R.
 - Añades a **Jorge P.** (persona) y al grupo **FraSoHome · Responsables de tienda** (grupo de M365).
@@ -677,7 +677,7 @@ Hereda el del Bizz Summit (`bizz-summit-2026/escenario-frasohome.md`). Lo que ca
 | Persona | Rol | Aparece en |
 |---|---|---|
 | **Álvaro G.** | Store Manager de MAD01 (Gran Vía) | Slide 10: el usuario del flujo OBO |
-| **Marta R.** | Operaciones de Tienda → e-commerce (julio de 2026). Sponsor del Asistente de Devoluciones | Demos 1 y 4 |
+| **Marta R.** | Operaciones de Tienda → e-commerce (julio de 2026). Sponsor del Asistente de Devoluciones. Su manager actual es Lucía M. | Demos 1 y 4 |
 | **Nuria S.** | Administradora de Entra y M365 | Todas las demos (es quien opera) |
 | **David L.** | Desarrollador de e-commerce. **Owner** de `fs-triage-devoluciones` | Demo 3 |
 | **Lucía M.** · **NUEVO** | Responsable de Atención al Cliente de e-commerce. **Sponsor** de `fs-triage-devoluciones` | Demo 3 |
@@ -687,13 +687,13 @@ Hereda el del Bizz Summit (`bizz-summit-2026/escenario-frasohome.md`). Lo que ca
 
 | | Puerta 1 · Copilot Studio | Puerta 2 · Foundry | Puerta 3 · Agente propio |
 |---|---|---|---|
-| Nombre | `FS-Copilot-Devoluciones` (Asistente de Devoluciones FraSoHome) | `frasohome-returns` (del repo `frasohome-agents-foundry`) | `fs-triage-devoluciones` |
-| Blueprint | *Microsoft Copilot Studio agent identity blueprint* (global) | El del agente, creado por Foundry | **`bp-frasohome-operaciones`** · *FraSoHome · Agentes de operaciones* (de IT) · **NUEVO** |
+| Nombre | *Asistente de Devoluciones FraSoHome* | `frasohome-returns` (del repo `frasohome-agents-foundry`) | `fs-triage-devoluciones` |
+| Blueprint | *Microsoft Copilot Studio agent identity blueprint* (global) | El del agente, creado por Foundry | **FraSoHome · Agentes de operaciones** (de IT) · **NUEVO** |
 | Credencial | La gestiona Microsoft | La gestiona Foundry (federada con la MI del proyecto) | **Federated credential** sobre la MI `id-fs-triage` |
 | Sponsor | Marta R. → Jorge P. + grupo *Responsables de tienda* | Grupo *FraSoHome · Plataforma de agentes* | Lucía M. |
 | Owner | — | — | David L. |
 | Flujo principal | **OBO** (responde a usuarios en Teams) | **Autónomo**, vía MCP | **Autónomo** |
-| Recursos de Azure | — | `stfrasohomeops/devoluciones` (lectura) | `stfrasohomeops/buzon-devoluciones` (lectura) y `triage-resultados` (escritura) |
+| Recursos de Azure | — | `stfrasohome<sufijo>/devoluciones` (lectura) | `stfrasohome<sufijo>/buzon-devoluciones` (lectura) y `triage-resultados` (escritura) |
 | Atributo `FraSoHome.Carril` | `Produccion` | `Produccion` | `Produccion` |
 | Demo | 1 y 4 | 2 | 3 y 4 |
 
@@ -706,32 +706,32 @@ Hereda el del Bizz Summit (`bizz-summit-2026/escenario-frasohome.md`). Lo que ca
 | # | Ventana | Perfil | Demo |
 |---|---|---|---|
 | 1 | PowerPoint en modo presentador | — | Todas |
-| 2 | Entra → Agent ID → `FS-Copilot-Devoluciones` | Nuria | 1 |
+| 2 | Entra → Agent ID → *Asistente de Devoluciones FraSoHome* | Nuria | 1 |
 | 3 | Entra → Users → Marta R. | Nuria | 1 |
 | 4 | Entra → Sign-in logs (filtro Agent type) | Nuria | 1 y 3 |
 | 5 | Foundry → `fs-agentes-prj` → `frasohome-returns` | Nuria | 2 |
-| 6 | Azure → `stfrasohomeops` → IAM del contenedor | Nuria | 2 |
+| 6 | Azure → `stfrasohome<sufijo>` → IAM del contenedor | Nuria | 2 |
 | 7 | Terminal `az` (18 pt) | Nuria | 2 |
-| 8 | Entra → Blueprints → `bp-frasohome-operaciones` | Nuria | 3 |
+| 8 | Entra → Blueprints → *FraSoHome · Agentes de operaciones* | Nuria | 3 |
 | 9 | VS Code → `identity.py` | — | 3 |
 | 10 | Azure → `ca-fs-triage` → Log stream | Nuria | 3 |
 | 11 | M365 admin center → Agents | Nuria | 3 |
 | 12 | Entra → Conditional Access → CA-AG-01 | Nuria | 4 |
 | 13 | Entra → Lifecycle Workflows → LW-Mover-Sponsors | Nuria | 4 |
-| 14 | Outlook web | Jorge P. | 4 |
-| 15 | Entra → `FS-Copilot-Devoluciones` → Sponsors | Nuria | 4 |
+| 14 | Outlook web | Lucía M. (o Jorge P., en copia) | 4 |
+| 15 | Entra → *Asistente de Devoluciones FraSoHome* → Sponsors | Nuria | 4 |
 | 16 | Carpeta con clips y capturas | — | Emergencias |
 
 # Anexo B · Montaje del tenant (resumen)
 
-> Los scripts están en [`../agent-id-demos/`](../agent-id-demos/) (Bicep + CLI `agentid`), con la guía completa en `agent-id-demos/DESPLIEGUE.md`. `agentid demo2 comando` imprime este comando con los IDs reales, y `agentid ensayo reiniciar` deja las cuatro demos como al principio. Los nombres reales de los recursos son los de `config/escenario.yaml` (p. ej. `rg-frasohome-agents` y `stfrasohome<sufijo>` en lugar de `stfrasohomeops`).
+> Los scripts están en [`../agent-id-demos/`](../agent-id-demos/) (Bicep + CLI `agentid`), con la guía completa en `agent-id-demos/DESPLIEGUE.md`. `agentid demo2 comando` imprime este comando con los IDs reales, y `agentid ensayo reiniciar` deja las cuatro demos como al principio. Los nombres de este guion son los del código (`config/escenario.yaml` e `infra/`): el grupo de recursos es `rg-frasohome-agents` y la storage account, `stfrasohome<sufijo>`.
 
 1. **Licencias:** Agent 365 + Entra ID P1 (o trial de M365 E7) para Nuria, Lucía, Jorge y Marta.
 2. **Usuarios y grupos:** las seis personas, con *Department* y *Manager* coherentes con el escenario. Grupos de M365 *FraSoHome · Plataforma de agentes* y *FraSoHome · Responsables de tienda*.
 3. **Atributo de seguridad personalizado:** conjunto `FraSoHome`, atributo `Carril` con los valores `Playground`, `Equipo`, `Produccion` y `Enterprise`. Asignarlo a las tres identidades.
-4. **Puerta 1:** `FS-Copilot-Devoluciones` creado **antes** de que Copilot Studio active Agent ID para agentes nuevos, o directamente con Agent ID (y entonces se cuenta la migración en la slide, sin enseñarla). Sponsor: Marta R. Ejecutar el Asistente en Teams varias veces el día anterior para que haya inicios de sesión.
+4. **Puerta 1:** *Asistente de Devoluciones FraSoHome* creado **antes** de que Copilot Studio active Agent ID para agentes nuevos, o directamente con Agent ID (y entonces se cuenta la migración en la slide, sin enseñarla). Sponsor: Marta R. Ejecutar el Asistente en Teams varias veces el día anterior para que haya inicios de sesión.
 5. **Puerta 2:** proyecto `fs-agentes-prj`, agente `frasohome-returns` con la herramienta MCP `fs-devoluciones-mcp` (Container App) y auth `AgenticIdentityToken`, con audience `https://storage.azure.com`. `Storage Blob Data Reader` sobre el contenedor `devoluciones` **asignado solo a la identidad compartida del proyecto**. Ver el punto 1 del Anexo C.
-6. **Puerta 3:** blueprint `bp-frasohome-operaciones` con federated credential sobre la MI `id-fs-triage`. Identidad `fs-triage-devoluciones` con Lucía como sponsor y David como owner. Container App `ca-fs-triage` con esa MI. Roles de datos sobre los dos contenedores. El código del flujo de token sigue la documentación del flujo autónomo de Agent ID.
+6. **Puerta 3:** blueprint *FraSoHome · Agentes de operaciones* con federated credential sobre la MI `id-fs-triage`. Identidad `fs-triage-devoluciones` con Lucía como sponsor y David como owner. Container App `ca-fs-triage` con esa MI. Roles de datos sobre los dos contenedores. El código del flujo de token sigue la documentación del flujo autónomo de Agent ID.
 7. **Acceso condicional:** CA-AG-01 y CA-AG-02 activas. Comprobar el bloqueo con un agente de prueba **antes** de grabar el clip.
 8. **Lifecycle Workflows:** LW-Mover-Sponsors (disparador: cambio de *Department*; tareas: avisar al manager y avisar a los co-sponsors). Política de inactividad por defecto activa, con buzón de fallback.
 9. **Grabar** los dos clips y las capturas de plan B.

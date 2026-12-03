@@ -69,7 +69,7 @@ def anadir_owners(ctx: Ctx, sp_id: str, refs: list[str], cast: str | None = CAST
 
 # ---------------------------------------------------------------- puerta 3: blueprint de IT
 def blueprint(ctx: Ctx) -> dict:
-    """bp-frasohome-operaciones: blueprint + principal + federated credential sobre la MI id-fs-triage."""
+    """«FraSoHome · Agentes de operaciones»: blueprint + principal + federated credential sobre la MI id-fs-triage."""
     g = _g(ctx)
     t = ctx.esc["agentes"]["triage"]
     infra = ctx.estado.get("infra") or {}

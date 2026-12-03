@@ -147,8 +147,8 @@ Tres columnas idénticas de 480 × 570, en x = 60, 560 y 1060, y = 100. Cada una
 | Fila | y | Puerta 1 (`puerta-1`) | Puerta 2 (`puerta-2`) | Puerta 3 (`puerta-3`) |
 |---|---|---|---|---|
 | Cabecera | 100 | Banda de 40 px rellena: **PUERTA 1 · COPILOT STUDIO** | **PUERTA 2 · FOUNDRY** | **PUERTA 3 · AGENTE PROPIO** |
-| Plataforma | 160 | **Copilot Studio** · `FS-Copilot-Devoluciones` | **Foundry Agent Service** · `frasohome-returns` | **Container App** · `fs-triage-devoluciones` |
-| Blueprint | 310 | **App registrations** · *Blueprint global de Copilot Studio · lo crea Microsoft* | *Blueprint del agente · lo crea Foundry* | *bp-frasohome-operaciones · lo crea IT · federated credential sobre la MI* |
+| Plataforma | 160 | **Copilot Studio** · *Asistente de Devoluciones FraSoHome* | **Foundry Agent Service** · `frasohome-returns` | **Container App** · `fs-triage-devoluciones` |
+| Blueprint | 310 | **App registrations** · *Blueprint global de Copilot Studio · lo crea Microsoft* | *Blueprint del agente · lo crea Foundry* | *FraSoHome · Agentes de operaciones · lo crea IT · federated credential sobre la MI* |
 | Identidad | 460 | **Entra ID** · Sponsor: **Marta R.** ⚠️ · *flujo: en nombre de usuario (OBO)* | Sponsor: grupo **Plataforma de agentes** · *flujo: autónomo, vía MCP* | Sponsor: **Lucía M.** · Owner: David L. · *flujo: autónomo* |
 
 Debajo:
@@ -170,7 +170,7 @@ Debajo:
 |---|---|---|
 | Identidad compartida | **Foundry Project** (72 px), grupo en (60, 130) | *Identidad compartida del proyecto · fs-agentes-prj · antes (desarrollo)*, texto en `puerta-2` |
 | Identidad propia | **Foundry Agent Service** (72 px), grupo en (60, 440) | *Identidad propia de frasohome-returns · agentIdentityId · después* |
-| Storage | **Storage Accounts** (80 px), grupo en (900, 270) | *stfrasohomeops · contenedor devoluciones* |
+| Storage | **Storage Accounts** (80 px), grupo en (900, 270) | *stfrasohome<sufijo> · contenedor devoluciones* |
 | Nota MCP | texto gris en (380, 300) | *vía la herramienta MCP fs-devoluciones-mcp · token con audience = https://storage.azure.com* |
 | El arreglo | caja en (760, 470), 480 × 120, borde `ok` 2 px, relleno `#F1F8F1` | `az role assignment create --assignee <agentIdentityId> --role "Storage Blob Data Reader" --scope …/containers/devoluciones` en Cascadia Code de 12 pt |
 
@@ -194,7 +194,7 @@ Debajo:
 | Container App | **Container App** (80 px), grupo en (60, 250) | *ca-fs-triage · fs-triage-devoluciones*, en `puerta-3` |
 | Managed identity | **Managed identity** (64 px), grupo en (60, 500) | *id-fs-triage · managed identity (IMDS)* |
 | Entra | contenedor `entra_bg` en (520, 110), 620 × 330 | rótulo *MICROSOFT ENTRA ID · endpoint de tokens* |
-| — Blueprint | **App registrations**, grupo en (540, 155) | *bp-frasohome-operaciones · federated credential → confía en la MI* |
+| — Blueprint | **App registrations**, grupo en (540, 155) | *FraSoHome · Agentes de operaciones · federated credential → confía en la MI* |
 | — Identidad | **Entra ID**, grupo en (860, 155) | *Identidad de agente · fs-triage-devoluciones* |
 | — Controles | **Conditional Access** y **Entra ID Protection** (48 px) en (560, 340) y (630, 340) | texto: *⑤ al emitir el token del paso ③ se evalúan acceso condicional y riesgo: aquí Entra puede decir que no* |
 | Logs | **Log Analytics**, grupo en (1220, 140) | *Sign-in logs · Agent type = Agent Identity · blueprint padre* |
@@ -237,6 +237,6 @@ Debajo:
 - [ ] Ninguna flecha atraviesa un texto (si pasa, engancha el conector al grupo y no al icono, o mueve el codo).
 - [ ] Cada puerta conserva su color en todos los diagramas.
 - [ ] Ningún logo inventado: lo que no está en la tabla del §2 va como texto.
-- [ ] Los nombres coinciden con el guion: `FS-Copilot-Devoluciones`, `frasohome-returns`, `fs-triage-devoluciones`, `bp-frasohome-operaciones`, `stfrasohomeops`, `id-fs-triage`, `ca-fs-triage`.
+- [ ] Los nombres coinciden con el guion y el código: *Asistente de Devoluciones FraSoHome*, `frasohome-returns`, `fs-triage-devoluciones`, *FraSoHome · Agentes de operaciones*, `stfrasohome<sufijo>`, `id-fs-triage`, `ca-fs-triage`.
 - [ ] Exportado en SVG con copia del diagrama, o en PNG a 200 %.
 - [ ] Legible en una ventana de 1280 px de ancho: es lo que verá la mayoría del público online.

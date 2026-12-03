@@ -14,7 +14,7 @@ param triageImage string
 @description('Tenant de Entra donde viven el blueprint y la identidad de agente.')
 param tenantId string = tenant().tenantId
 
-@description('appId del blueprint bp-frasohome-operaciones.')
+@description('appId del blueprint «FraSoHome · Agentes de operaciones».')
 param blueprintAppId string
 
 @description('Client id de la identidad de agente fs-triage-devoluciones.')

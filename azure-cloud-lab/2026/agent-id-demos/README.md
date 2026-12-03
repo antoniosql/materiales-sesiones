@@ -6,7 +6,7 @@ directorio por tres puertas distintas:
 
 | Puerta | Agente | Plataforma | Qué demuestra |
 |---|---|---|---|
-| 1 | `FS-Copilot-Devoluciones` | Copilot Studio | Agent ID automático, sponsor que cambió de equipo, flujo en nombre de usuario |
+| 1 | Asistente de Devoluciones FraSoHome | Copilot Studio | Agent ID automático, sponsor que cambió de equipo, flujo en nombre de usuario |
 | 2 | `frasohome-returns` | Foundry Agent Service + servidor MCP | Identidad compartida frente a identidad propia: los roles no viajan |
 | 3 | `fs-triage-devoluciones` | Python en Container Apps | Blueprint de IT con federated credential: sin secretos |
 

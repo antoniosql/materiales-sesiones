@@ -70,7 +70,7 @@ resource idPull 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = 
   tags: tags
 }
 
-// Credencial del blueprint bp-frasohome-operaciones (federated credential). Sin roles propios.
+// Credencial del blueprint «FraSoHome · Agentes de operaciones» (federated credential). Sin roles propios.
 resource idTriage 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: 'id-fs-triage'
   location: location
