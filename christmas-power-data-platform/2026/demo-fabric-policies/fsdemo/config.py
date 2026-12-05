@@ -36,7 +36,12 @@ def cargar_env(ruta: str | Path | None = None) -> None:
             valor = valor[1:-1]
         else:
             valor = re.sub(r"\s+#.*$", "", valor)  # comentario al final de la línea
-        os.environ.setdefault(clave, valor)
+        previo = os.environ.get(clave)
+        if previo is None:
+            os.environ[clave] = valor
+        elif previo != valor and clave != "GITHUB_TOKEN":
+            print(f"  ! {clave}: uso '{previo}' (variable del entorno) en vez de '{valor}' ({ruta.name}). "
+                  f"Para usar la del fichero: Remove-Item Env:{clave}  (o abre un terminal nuevo)")
 
 
 def _interpolar(v, faltan: set):
