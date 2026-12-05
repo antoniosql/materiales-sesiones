@@ -134,5 +134,5 @@ def comprobar_admin_fabric(f: Cliente) -> None:
     except ErrorApi as e:
         if e.status in (401, 403):
             raise SystemExit("La cuenta que despliega no es Administrador de Fabric (o al token le faltan "
-                             "scopes). Lo necesita para tenant settings, etiquetas y activar policy sets.")
+                             "scopes). Lo necesita para tenant settings y activar policy sets.")
         raise

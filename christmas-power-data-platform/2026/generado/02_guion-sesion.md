@@ -16,7 +16,7 @@
 
 ## Los tres mensajes que tienen que sobrevivir a la sesión
 
-1. **Las Fabric Policies convierten interruptores de todo o nada en reglas con condiciones**: quién, dónde, qué tipo de item, qué etiqueta y a qué dominio.
+1. **Las Fabric Policies convierten interruptores de todo o nada en reglas con condiciones**: quién, dónde, qué tipo de item, qué ajuste y a qué dominio.
 2. **Funcionan como una lista de permitidos.** En cuanto escribes la primera regla, todo lo que no encaja queda bloqueado. Por eso la primera regla que se escribe es la que deja el resto como estaba.
 3. **Una política es un item de Fabric: se versiona, se revisa en un PR y se audita.** Lo único que no pasa por Git es la activación, y eso es bueno.
 
@@ -84,7 +84,7 @@
 |---|---|---|
 | Controlar qué se crea | Tenant settings por tipo de item (y delegación a capacidad) | Por tipo, sí; por workspace, persona y tipo a la vez, no |
 | Proteger ajustes sensibles | Ser o no ser admin del workspace | Todo o nada |
-| Compartición externa | Tenant setting *External data sharing* | Por grupo, pero sin etiqueta, sin dominio y sin workspace |
+| Compartición externa | Tenant setting *External data sharing* | Por grupo, pero sin dominio y sin workspace |
 
 > "Gobernar Fabric hasta ahora era una mezcla de interruptores, grupos de seguridad y buena fe. Las Fabric Policies no sustituyen los interruptores: les añaden condiciones."
 
@@ -188,17 +188,17 @@ Y en un recuadro:
 
 **Slide 10 — La regla en castellano:**
 
-> *"Marketing puede compartir con la agencia, desde su workspace, solo datos etiquetados como General. Nada más sale del tenant."*
+> *"Marketing puede compartir con la agencia, desde su workspace. Con ningún otro dominio."*
 
 > "Una precisión antes de empezar: esta política gobierna la **compartición externa de datos de Fabric**, la que comparte tablas de un lakehouse con otro tenant sin copiarlas. No gobierna compartir un informe de Power BI con un invitado."
 
 | # | Quién / dónde | Qué haces | Qué dices |
 |---|---|---|---|
-| 1 | **Nuria S.** · `ps_fs_tenant` | Abrir **External data sharing → Advanced**. Regla `E1-marketing-a-agencia`: Grupos *Is any of* `sg-fs-marketing-partners` · Workspaces *Is any of* `FS-Marketing-Prod` · Etiqueta *Is any of* **General** · Dominio del destinatario *Is any of* `@agenciabrisa.onmicrosoft.com` | "Cuatro condiciones con Y: quién, desde dónde, qué etiqueta y a qué dominio. Y aquí el valor por defecto es *bloquear todo*, así que esta regla solo puede abrir puertas, nunca cerrarlas por accidente." |
-| 2 | Misma pantalla | Señalar la condición de etiqueta | "Fíjate en un detalle: *Is any of General* también bloquea lo que **no tiene etiqueta**. Si no está etiquetado, no sale. Es la mejor campaña de etiquetado que vas a hacer este año." |
-| 3 | **Laura C.** (Marketing, en el grupo) · `FS-Marketing-Prod` · `LH_Campanas_Marketing` (etiqueta **General**) | *External data share* → tabla `campanas_resultados` → destinatario `laura.agencia@agenciabrisa.onmicrosoft.com` | Permitido: se crea la compartición. |
-| 4 | **Laura C.** · `LH_Clientes_Fidelizacion` (etiqueta **Confidencial**) | El mismo flujo, al mismo destinatario | Bloqueado. "Misma persona, mismo workspace, misma agencia. Lo que cambia es la etiqueta. La pone Purview, y quien decide es Fabric." |
-| 5 | **Laura C.** · `LH_Campanas_Marketing` | El mismo flujo, a `@gmail.com` | Bloqueado. "Y ni siquiera lo que es General sale hacia un dominio que no está en la lista." |
+| 1 | **Nuria S.** · `ps_fs_tenant` | Abrir **External data sharing → Advanced**. Regla `E1-marketing-a-agencia`: Grupos *Is any of* `sg-fs-marketing-partners` · Workspaces *Is any of* `FS-Marketing-Prod` · Dominio del destinatario *Is any of* `@agenciabrisa.onmicrosoft.com` | "Tres condiciones con Y: quién, desde dónde y a qué dominio. Y aquí el valor por defecto es *bloquear todo*, así que esta regla solo puede abrir puertas, nunca cerrarlas por accidente." |
+| 2 | Misma pantalla | Señalar la condición de dominio | "Fíjate en esta lista. Hoy tiene un dominio. Cada socio nuevo es una línea más, y esa línea la decide gobierno, no quien comparte. Acordaos de ella, porque en la siguiente demo la vamos a cambiar." |
+| 3 | **Laura C.** (Marketing, en el grupo) · `FS-Marketing-Prod` · `LH_Campanas_Marketing` | *External data share* → tabla `campanas_resultados` → destinatario `laura.agencia@agenciabrisa.onmicrosoft.com` | Permitido: se crea la compartición. |
+| 4 | **Laura C.** · `LH_Campanas_Marketing` | El mismo flujo, a `@gmail.com` | Bloqueado. "Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista." |
+| 5 | **Laura C.** · `LH_Campanas_Marketing` | El mismo flujo, a `laura.agencia@agenciaporto.onmicrosoft.com` | Bloqueado. "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada. Ahora veréis cómo entra." (puente a la demo 4) |
 
 > ⚠️ **Plan B.** Cuando se anunció la preview (30 sep 2026), la política de compartición externa venía marcada como *coming soon*, aunque Learn ya la documentaba. Si en tu tenant todavía no aparece: enseña la regla en JSON (*Anexo A*) y el clip 3 si llegaste a grabarlo, y dilo claramente en directo: *"Esta llega en las próximas semanas; así es como funcionará."*
 
@@ -250,7 +250,7 @@ Y en un recuadro:
 7. **Documenta cada regla** (nombre, para quién, qué y dónde). En el JSON solo hay identificadores.
 8. Proceso de cambio: **PR → revisión → merge → activación con nombre → 15 min → audit log.**
 
-> "Y antes de todo esto, un paso que ninguna herramienta da por ti: acordar qué es producción, quién es dueño de cada workspace y qué significa cada etiqueta. Las políticas ejecutan decisiones. No las toman."
+> "Y antes de todo esto, un paso que ninguna herramienta da por ti: acordar qué es producción, quién es dueño de cada workspace y con quién se pueden compartir datos fuera. Las políticas ejecutan decisiones. No las toman."
 
 ---
 
@@ -294,12 +294,11 @@ Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no
 |---|---|---|
 | Tenant | `frasohome.onmicrosoft.com` | El de siempre |
 | Capacidad | `FS-PROD` (F2 o F4) | **En una región soportada**, no West/North Europe ni West US |
-| Tenant settings | *Policies (preview)* activado para `sg-fs-plataforma`. *Microsoft Purview Information Protection* activado. Tipos de item de la demo 1 permitidos | |
-| Etiquetas | **General** y **Confidencial**, publicadas a los usuarios de la demo | Se reutilizan del caso del Bizz Summit |
+| Tenant settings | *Policies (preview)* activado para `sg-fs-plataforma`. *External data sharing* activado para `sg-fs-marketing-partners`. Tipos de item de la demo 1 permitidos | |
 | Grupos | `sg-fs-plataforma` (Nuria), `sg-fs-ingenieria-datos` (David), `sg-fs-marketing-partners` (Laura) | |
 | Personas | **Nuria S.** (admin de Fabric y de `FS-PROD`) · **David L.** (ingeniero de datos) · **Marta R.** (e-commerce: Contributor en `FS-Ventas-Prod` y Admin en `FS-Ecommerce-Sandbox`) · **Laura C.** (Marketing: Contributor en `FS-Marketing-Prod`) | Nuria, David y Marta vienen del escenario del Bizz Summit. Laura es nueva |
 | Workspaces en `FS-PROD` | `FS-Ventas-Prod`, `FS-Stock-Prod`, `FS-Marketing-Prod`, `FS-Ecommerce-Sandbox`, `FS-Gobierno` | `FS-Gobierno` solo para Plataforma, conectado a Git |
-| Items | `LH_Campanas_Marketing` (General, tabla `campanas_resultados`) y `LH_Clientes_Fidelizacion` (Confidencial), los dos en `FS-Marketing-Prod` | Datos del caso FraSoHome |
+| Items | `LH_Campanas_Marketing` (tabla `campanas_resultados`) en `FS-Marketing-Prod` | Datos del caso FraSoHome |
 | Policy sets | `ps_fs_capacidad_prod` (ámbito: capacidad `FS-PROD`): item creation. `ps_fs_tenant` (ámbito: tenant): workspace settings + external data sharing | Nombres sin espacios: el editor no los admite |
 | Destinatario externo | `@agenciabrisa.onmicrosoft.com` | Para que la agencia acepte de verdad hace falta un segundo tenant. En la demo basta con crear la compartición |
 | Repo Git | `frasohome-gobierno-fabric`, con un PR abierto que añade `@agenciaporto.onmicrosoft.com` | |
@@ -313,7 +312,7 @@ Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no
 - **−1'15"**: la demo 2 se queda solo en la slide 9.
 - **−1'**: en la demo 1, quitar el paso 6 (David crea el lakehouse) y dejar solo el bloqueo del Eventhouse.
 - **−45"**: en la demo 4, quitar el Policies center (paso 3).
-- **Nunca recortar:** la slide 2 (la lista), la regla R0 de la demo 1, el bloqueo por etiqueta de la demo 3, la trampa de la región y la frase final.
+- **Nunca recortar:** la slide 2 (la lista), la regla R0 de la demo 1, el bloqueo por dominio de la demo 3, la trampa de la región y la frase final.
 
 ---
 
@@ -325,22 +324,20 @@ Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no
 | Item creation (capacidad) | **R1 · ingeniería en producción** | Grupo *Is any of* [ingeniería] · Workspaces *Is any of* [producción] · Tipo *Is any of* [tipos aprobados] | Quién crea qué en producción |
 | Workspace settings (tenant) | **W0 · resto de ajustes** | Ajustes *Is none of* [ajustes de seguridad] | Que los admins sigan trabajando |
 | Workspace settings (tenant) | **W1 · plataforma** | Grupo *Is any of* [plataforma] · Ajustes *Is any of* [ajustes de seguridad] | Solo Plataforma toca la seguridad |
-| External data sharing (tenant) | **E1 · socio aprobado** | Grupo · Workspace · Etiqueta *Is any of* [General] · Dominio *Is any of* [socio] | Qué sale, desde dónde y hacia quién |
+| External data sharing (tenant) | **E1 · socio aprobado** | Grupo · Workspace · Dominio *Is any of* [socios aprobados] | Qué sale, desde dónde y hacia quién |
 
 **La regla E1 en JSON** (formato de la documentación de Learn; sustituye los identificadores por los de tu tenant):
 
 ```json
 {
   "displayName": "E1-marketing-a-agencia",
-  "description": "Marketing comparte datos etiquetados como General desde FS-Marketing-Prod con la agencia.",
+  "description": "Marketing comparte datos desde FS-Marketing-Prod solo con la agencia.",
   "policy": "ExternalDataSharing",
   "conditions": [
     { "type": "Dynamic", "targetProperty": "principal.groups.id",
       "predicate": { "operator": "AnyOf", "values": ["<id sg-fs-marketing-partners>"] } },
     { "type": "Dynamic", "targetProperty": "workspace.id",
       "predicate": { "operator": "AnyOf", "values": ["<id FS-Marketing-Prod>"] } },
-    { "type": "Dynamic", "targetProperty": "item.sensitivityLabel.id",
-      "predicate": { "operator": "AnyOf", "values": ["<id etiqueta General>"] } },
     { "type": "Dynamic", "targetProperty": "externalDataShareRecipient.emailDomain",
       "predicate": { "operator": "AnyOf", "values": ["@agenciabrisa.onmicrosoft.com"] } }
   ]

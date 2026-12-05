@@ -93,7 +93,7 @@ def _escribir_json(ruta: Path, datos: dict) -> None:
 
 def leer_estado() -> dict:
     est = _leer_json(RUTA_ESTADO)
-    for clave in ("personas", "grupos", "workspaces", "lakehouses", "etiquetas", "politicas", "etiquetas_aplicadas"):
+    for clave in ("personas", "grupos", "workspaces", "lakehouses", "politicas"):
         est.setdefault(clave, {})
     return est
 

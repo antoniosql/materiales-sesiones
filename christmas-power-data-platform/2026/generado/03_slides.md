@@ -115,7 +115,7 @@ Pie: FraSoHome · capacidad `FS-PROD` · workspaces de Ventas, Stock, Marketing 
 |---|---|---|
 | Controlar qué se crea | Tenant settings por tipo de item | Por tipo, sí. Por workspace, persona y tipo a la vez, no |
 | Proteger ajustes sensibles | Ser o no ser admin del workspace | Todo o nada |
-| Compartir fuera | Tenant setting *External data sharing* | Por grupo, pero sin etiqueta, sin dominio y sin workspace |
+| Compartir fuera | Tenant setting *External data sharing* | Por grupo, pero sin dominio y sin workspace |
 
 Frase destacada: *Las Fabric Policies no sustituyen los interruptores: les añaden condiciones.*
 
@@ -191,9 +191,9 @@ Recuadro:
 **Separador**
 - Antetítulo: DEMO 3 · EXTERNAL DATA SHARING · ÁMBITO: TENANT
 - Título: Con quién se comparten datos fuera
-- Regla: *"Marketing comparte con la agencia, desde su workspace, solo datos etiquetados como General. Nada más sale del tenant."*
+- Regla: *"Marketing comparte con la agencia, desde su workspace. Con ningún otro dominio."*
 
-**Notas** → demo 3. Frase clave: *"Si no está etiquetado, no sale. Es la mejor campaña de etiquetado que vas a hacer este año."*
+**Notas** → demo 3. Frase clave: *"Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista."*
 
 ## 15 · Demo 4 — Una política es código
 
@@ -246,7 +246,7 @@ Hueco para la captura del evento bloqueado de Marta en Purview. **Pégala despu�
 Frase al pie: *Las políticas ejecutan decisiones. No las toman.*
 
 **Notas**
-> "Y antes de todo esto, un paso que ninguna herramienta da por ti: acordar qué es producción, quién es dueño de cada workspace y qué significa cada etiqueta. Las políticas ejecutan decisiones. No las toman."
+> "Y antes de todo esto, un paso que ninguna herramienta da por ti: acordar qué es producción, quién es dueño de cada workspace y con quién se pueden compartir datos fuera. Las políticas ejecutan decisiones. No las toman."
 
 ## 18 · Lo que no está en la lista, no pasa
 

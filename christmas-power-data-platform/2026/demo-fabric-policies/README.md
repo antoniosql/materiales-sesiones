@@ -4,8 +4,7 @@ Despliegue **idempotente** de todo lo que necesitan las cuatro demos de la sesi�
 
 | Script | Para qué |
 |---|---|
-| `00-etiquetas.ps1` | Crea y publica las etiquetas **General** y **Confidencial** en Purview y guarda sus GUID |
-| `desplegar.py` | Identidades, tenant settings, workspaces, datos, etiquetas, policy sets, activación, Git y el PR |
+| `desplegar.py` | Identidades, tenant settings, workspaces, datos, policy sets, activación, Git y el PR |
 | `ensayar.py` | Ejecuta las demos 1–3 **como cada persona** y comprueba que pasa lo que dice el guion |
 | `desactivar.py` | Desactiva los policy sets después del evento |
 | `politicas/*.json` | **Las políticas como código.** Mismo formato que `policySet.json`, con marcadores en vez de GUID |
@@ -19,19 +18,19 @@ Despliegue **idempotente** de todo lo que necesitan las cuatro demos de la sesi�
 | `comprobar` | Identifica al ejecutor y comprueba que es Administrador de Fabric. Comprueba que la capacidad está activa, es F y **no está en West Europe, North Europe ni West US** |
 | `identidades` | Usuarios **Nuria S., David L., Marta R. y Laura C.** (contraseñas en `.secrets/personas.json`), grupos `sg-fs-plataforma`, `sg-fs-ingenieria-datos` y `sg-fs-marketing-partners`, Nuria como *Fabric Administrator* y licencia Fabric (Free) si el tenant la tiene |
 | `capacidad` | *(Opcional, con datos de Azure en la config)* Nuria y tú como administradores de la capacidad |
-| `tenant` | *Policies (preview)*, *External data sharing*, etiquetas de sensibilidad, reglas de red de salida por workspace y creación de items de Fabric. **Nunca restringe** un setting que ya esté activado para toda la organización |
+| `tenant` | *Policies (preview)*, *External data sharing*, reglas de red de salida por workspace y creación de items de Fabric. **Nunca restringe** un setting que ya esté activado para toda la organización |
 | `workspaces` | `FS-Ventas-Prod`, `FS-Stock-Prod`, `FS-Marketing-Prod`, `FS-Ecommerce-Sandbox` y `FS-Gobierno` en la capacidad, con los roles del guion |
-| `datos` | `LH_Campanas_Marketing` (150 filas de campañas) y `LH_Clientes_Fidelizacion` (500 clientes ficticios). Tablas Delta escritas directamente en OneLake, sin notebooks. Los datos son deterministas |
-| `etiquetas` | General en campañas y Confidencial en clientes |
+| `datos` | `LH_Campanas_Marketing` en `FS-Marketing-Prod` (150 filas de campañas). Tabla Delta escrita directamente en OneLake, sin notebooks. Los datos son deterministas |
 | `politicas` | `ps_fs_capacidad_prod` (R0 y R1) y `ps_fs_tenant` (W0, W1 y E1) en `FS-Gobierno` |
 | `activar` | Activa los dos sets: capacidad y tenant |
 | `git` | Repo privado `frasohome-gobierno-fabric`, `FS-Gobierno` conectado y con commit, y **el PR abierto de la demo 4** (añade `@agenciaporto…` a E1, con un diff de una línea) |
 
 ## Requisitos
 
-- **Python 3.11+** y **PowerShell 7**.
-- Una cuenta con estos roles en el tenant de demo: **Global Administrator**, o bien User Administrator + Privileged Role Administrator + Fabric Administrator + Compliance Administrator. Además, debe ser **administradora de la capacidad**.
+- **Python 3.11+**.
+- Una cuenta con estos roles en el tenant de demo: **Global Administrator**, o bien User Administrator + Privileged Role Administrator + Fabric Administrator. Además, debe ser **administradora de la capacidad**.
 - La capacidad F **iniciada** y en una región soportada.
+- No hacen falta licencias de Purview Information Protection: las demos no usan etiquetas de sensibilidad.
 - Un **tenant de la agencia** para la demo 3 (vale otro tenant de demo). Si no tienes, la 3.1 saldrá como `REVISAR`.
 - Para la demo 4: un **PAT de GitHub** *fine-grained*, limitado al repo, con Contents (RW), Pull requests (RW) y Metadata (R). Se lee de `GITHUB_TOKEN` (en `.env` o en el entorno) o de `gh auth token`.
 
@@ -43,13 +42,10 @@ python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env      # y rellena tu tenant, capacidad, agencia, GitHub y token
 
-# 1) La víspera como mínimo: la publicación de etiquetas tarda hasta 24 h
-pwsh .\00-etiquetas.ps1     # usa FS_ADMIN_UPN del .env
-
-# 2) Despliegue. La primera vez pide login con device code.
+# 1) Despliegue. La primera vez pide login con device code.
 python desplegar.py
 
-# 3) Espera 15 minutos tras la activación (el resumen te dice hasta qué hora)
+# 2) Espera 15 minutos tras la activación (el resumen te dice hasta qué hora)
 python ensayar.py --login       # una vez: login como cada persona, en una ventana privada
 python ensayar.py               # ensayo completo: debe salir todo OK
 ```
@@ -79,7 +75,7 @@ Hay dos ficheros, separados a propósito:
 - **`.env`** (no se sube a Git): lo que cambia de un tenant a otro. Cópialo de `.env.example`. Son obligatorias `FS_TENANT_DOMINIO`, `FS_CAPACIDAD_NOMBRE` y `FS_AGENCIA_DOMINIO`, más `FS_GITHUB_PROPIETARIO` si usas Git. Una variable vacía toma el valor por defecto.
 - **`config.yaml`** (versionado): el escenario de la demo, igual en cualquier tenant. Lee el `.env` con `${VARIABLE}` (obligatoria) o `${VARIABLE:-defecto}` (opcional).
 
-Las variables que ya existan en el entorno ganan sobre las del `.env`, así que `$env:FS_CAPACIDAD_NOMBRE = "OTRA"` sirve para una ejecución puntual. Para tener varios entornos, usa `--env .env.otro` o define `FS_ENV_FILE` (también lo respeta `00-etiquetas.ps1`).
+Las variables que ya existan en el entorno ganan sobre las del `.env`, así que `$env:FS_CAPACIDAD_NOMBRE = "OTRA"` sirve para una ejecución puntual. Para tener varios entornos, usa `--env .env.otro` o define `FS_ENV_FILE`.
 
 ## Cómo se garantiza la idempotencia
 
@@ -87,7 +83,6 @@ Las variables que ya existan en el entorno ganan sobre las del `.env`, así que 
 - Las reglas se comparan **normalizadas** (sin importar el orden de condiciones y valores). Solo se reescriben si cambian, y el set solo se reactiva si cambió algo.
 - Al cambiar reglas por la API de reglas, **primero se crean las nuevas y después se borran las viejas**. Así nunca queda un hueco con el set activo: sin R0, toda la capacidad quedaría bloqueada.
 - Las tablas se escriben solo si no existen (o con `--forzar-datos`).
-- La etiqueta solo se aplica si el item no la tiene. La API admite 25 llamadas por hora.
 - Los roles de workspace y los tenant settings solo **añaden** lo que falta: no quitan accesos ni grupos existentes.
 - `ensayar.py` limpia lo que crea (items `ensayo_*`, descripciones, red de salida, comparticiones) y, al empezar, borra restos de ensayos anteriores.
 - El PR se crea una sola vez. Si `main` ya incluye el dominio (porque fusionaste el PR en un ensayo), avisa en lugar de duplicar.
@@ -100,7 +95,6 @@ No arranca procesos en segundo plano: todos los scripts terminan solos.
 - **Compartición externa (E1):** se anunció como *coming soon*. Si tu tenant rechaza la regla, usa el plan B del guion.
 - **Desactivación por API:** el endpoint de `desactivar.py` no aparece en la referencia. Si falla, te dice cómo hacerlo en el Policies center.
 - **Conexión de GitHub en Fabric:** el cuerpo de creación sigue el formato `GitHubSourceControl`. Si falla, créala en *Manage connections* y pon su id en `FS_FABRIC_CONNECTION_ID`.
-- **Etiquetas:** el ámbito `File, Email` corresponde a *Files & other data assets*. Compruébalo en Purview si Fabric no las muestra.
 - **Bloqueo en `ensayar.py`:** se detecta por un 403 o un mensaje que menciona la política. Revisa el texto real en `.cache/ensayo-*.json`.
 
 ## Si falla la autenticación

@@ -1,7 +1,7 @@
 """Policy sets como código: plantillas JSON -> definición del item PolicySet -> activación.
 
 Las plantillas de politicas/*.json tienen el mismo formato que policySet.json (definición Beta del
-item). Los valores {{workspace:X}}, {{grupo:X}}, {{etiqueta:X}} y {{agencia:dominio}} se sustituyen
+item). Los valores {{workspace:X}}, {{grupo:X}} y {{agencia:dominio}} se sustituyen
 por los IDs reales al desplegar.
 
 Idempotencia: se compara el contenido normalizado de las reglas y solo se escribe si cambia.
@@ -29,8 +29,6 @@ def _valor(tipo: str, clave: str, cfg: dict, est: dict) -> str:
             return est["workspaces"][clave]
         if tipo == "grupo":
             return est["grupos"][clave]
-        if tipo == "etiqueta":
-            return est["etiquetas"][clave]
         if tipo == "agencia":
             return "@" + cfg["agencia"][clave].lstrip("@")
     except KeyError as e:

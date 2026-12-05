@@ -48,7 +48,7 @@
     },
     {
       "displayName": "E1-marketing-a-agencia",
-      "description": "Marketing comparte datos etiquetados como General desde FS-Marketing-Prod con la agencia.",
+      "description": "Marketing comparte datos desde FS-Marketing-Prod solo con la agencia.",
       "policy": "ExternalDataSharing",
       "conditions": [
         {
@@ -65,14 +65,6 @@
           "predicate": {
             "operator": "AnyOf",
             "values": ["{{workspace:FS-Marketing-Prod}}"]
-          }
-        },
-        {
-          "type": "Dynamic",
-          "targetProperty": "item.sensitivityLabel.id",
-          "predicate": {
-            "operator": "AnyOf",
-            "values": ["{{etiqueta:General}}"]
           }
         },
         {

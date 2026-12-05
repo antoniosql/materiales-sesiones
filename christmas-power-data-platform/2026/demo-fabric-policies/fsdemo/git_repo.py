@@ -167,7 +167,7 @@ def asegurar_pr(gh: GitHub, cfg: dict, nombre_set: str) -> None:
         "body": (f"La agencia de Oporto empieza a trabajar con Marketing.\n\n"
                  f"- Regla: **E1-marketing-a-agencia** (`{nombre_set}`)\n"
                  f"- Cambio: añade `{nuevo}` a los dominios de destino permitidos\n"
-                 f"- Sin cambios en grupos, workspaces ni etiquetas\n\n"
+                 f"- Sin cambios en grupos ni workspaces\n\n"
                  f"**Ojo:** fusionar este PR no cambia nada en Fabric. Después de sincronizar FS-Gobierno, "
                  f"un Administrador de Fabric tiene que activar el policy set.")})
     log.cambio(f"PR creado: {pr['html_url']}")

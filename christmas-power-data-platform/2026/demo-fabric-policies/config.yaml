@@ -58,15 +58,9 @@ workspaces:
     descripcion: "Plataforma · policy sets de Fabric (conectado a Git)"
     roles: {nuria: Admin}
 
-# Lakehouses con datos sintéticos de FraSoHome y la etiqueta que deben llevar.
+# Lakehouses con datos sintéticos de FraSoHome.
 lakehouses:
-  - {nombre: LH_Campanas_Marketing,    workspace: FS-Marketing-Prod, etiqueta: General,      tabla: campanas_resultados}
-  - {nombre: LH_Clientes_Fidelizacion, workspace: FS-Marketing-Prod, etiqueta: Confidencial, tabla: clientes_fidelizacion}
-
-# GUID de las etiquetas de Purview. Vacíos = se leen de .cache/etiquetas.json, que genera 00-etiquetas.ps1.
-etiquetas:
-  General: ${FS_ETIQUETA_GENERAL_ID:-}
-  Confidencial: ${FS_ETIQUETA_CONFIDENCIAL_ID:-}
+  - {nombre: LH_Campanas_Marketing, workspace: FS-Marketing-Prod, tabla: campanas_resultados}
 
 agencia:
   dominio: ${FS_AGENCIA_DOMINIO}                              # tenant de demo que hace de agencia
@@ -80,7 +74,6 @@ agencia:
 tenant_settings:
   - {titulo: "Policies (preview)", grupos: [sg-fs-plataforma]}
   - {titulo: "External data sharing", grupos: [sg-fs-marketing-partners]}
-  - {titulo: "Allow users to apply sensitivity labels for content"}
   - {titulo: "Configure workspace-level outbound network rules"}
   - {titulo: "Users can create Fabric items"}
 

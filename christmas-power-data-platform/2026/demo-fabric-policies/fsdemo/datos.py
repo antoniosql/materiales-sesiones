@@ -1,15 +1,10 @@
 """Datos sintéticos y deterministas de FraSoHome (misma semilla = mismas filas en cada ejecución)."""
 import random
-import unicodedata
 from datetime import date, timedelta
 
 import pyarrow as pa
 
 TIENDAS = ["MAD01", "BCN01", "VLC01", "ONLINE"]
-
-
-def _sin_tildes(texto: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn").lower()
 
 
 def campanas_resultados(semilla: int = 2026) -> pa.Table:
@@ -54,34 +49,6 @@ def campanas_resultados(semilla: int = 2026) -> pa.Table:
     return pa.Table.from_pylist(filas)
 
 
-def clientes_fidelizacion(n: int = 500, semilla: int = 2026) -> pa.Table:
-    """Clientes del programa de fidelización con datos personales ficticios: nunca sale del tenant."""
-    rnd = random.Random(semilla)
-    nombres = ["Lucía", "Martín", "Sofía", "Hugo", "Valeria", "Mateo", "Carmen", "Pablo", "Elena", "Daniel",
-               "Noa", "Álvaro", "Irene", "Diego", "Paula", "Adrián", "Marta", "Javier", "Laura", "Sergio"]
-    apellidos = ["García", "Fernández", "López", "Martínez", "Sánchez", "Pérez", "Gómez", "Díaz",
-                 "Romero", "Álvarez", "Torres", "Vázquez", "Castro", "Rey", "Otero", "Varela"]
-    filas = []
-    for i in range(1, n + 1):
-        nombre, ap1, ap2 = rnd.choice(nombres), rnd.choice(apellidos), rnd.choice(apellidos)
-        tier = rnd.choices(["Bronce", "Plata", "Oro"], weights=[60, 30, 10])[0]
-        filas.append({
-            "cliente_id": f"FS-C{i:06d}",
-            "nombre": nombre,
-            "apellidos": f"{ap1} {ap2}",
-            "email": f"{_sin_tildes(nombre)}.{_sin_tildes(ap1)}{i}@example.com",
-            "telefono": f"+34 6{rnd.randint(10, 99)} {rnd.randint(100, 999)} {rnd.randint(100, 999)}",
-            "tier": tier,
-            "puntos": rnd.randint(0, 2_000) * {"Bronce": 1, "Plata": 3, "Oro": 8}[tier],
-            "tienda_habitual": rnd.choice(TIENDAS),
-            "fecha_alta": date(2019, 1, 1) + timedelta(days=rnd.randint(0, 2_700)),
-            "gasto_12m_eur": round(rnd.uniform(40, 900) * {"Bronce": 1, "Plata": 2.5, "Oro": 6}[tier], 2),
-            "consentimiento_marketing": rnd.random() < 0.72,
-        })
-    return pa.Table.from_pylist(filas)
-
-
 GENERADORES = {
     "campanas_resultados": campanas_resultados,
-    "clientes_fidelizacion": clientes_fidelizacion,
 }

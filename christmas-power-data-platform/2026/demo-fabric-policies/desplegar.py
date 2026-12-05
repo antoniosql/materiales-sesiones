@@ -7,18 +7,17 @@ Uso:
     python desplegar.py --sin-activar       # deja los policy sets inactivos
     python desplegar.py --sin-git           # no toca GitHub ni la conexión Git
 
-Pasos: comprobar, identidades, capacidad, tenant, workspaces, datos, etiquetas, politicas, activar, git
+Pasos: comprobar, identidades, capacidad, tenant, workspaces, datos, politicas, activar, git
 """
 import argparse
 from datetime import datetime, timedelta, timezone
 
-from fsdemo import etiquetas, git_repo, identidades, lakehouses, log, plataforma, politicas
+from fsdemo import git_repo, identidades, lakehouses, log, plataforma, politicas
 from fsdemo.auth import FABRIC, GRAPH, Sesion
 from fsdemo.config import cargar, guardar_estado, leer_estado
 from fsdemo.http import Cliente
 
-PASOS = ["comprobar", "identidades", "capacidad", "tenant", "workspaces", "datos", "etiquetas",
-         "politicas", "activar", "git"]
+PASOS = ["comprobar", "identidades", "capacidad", "tenant", "workspaces", "datos", "politicas", "activar", "git"]
 
 
 class Contexto:
@@ -60,11 +59,6 @@ def paso_workspaces(c: Contexto) -> None:
 
 def paso_datos(c: Contexto) -> None:
     lakehouses.asegurar(c.f, c.sesion, c.cfg, c.est, forzar_datos=c.args.forzar_datos)
-
-
-def paso_etiquetas(c: Contexto) -> None:
-    etiquetas.resolver_ids(c.cfg, c.est)
-    etiquetas.aplicar(c.f, c.est)
 
 
 def paso_politicas(c: Contexto) -> None:

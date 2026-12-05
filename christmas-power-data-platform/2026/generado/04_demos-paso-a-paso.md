@@ -1,7 +1,7 @@
 # Gobierna Microsoft Fabric con las nuevas Fabric Policies — Demos paso a paso
 
 > Cómo preparar y ejecutar las cuatro demos. El contexto de cada una está en `03_slides.md` y la escaleta completa en `02_guion-sesion.md`.
-> El tenant se monta con el código de `C:\dev\christmas-power-data-platform\2026\demo-fabric-policies` (`desplegar.py`, `ensayar.py`, `desactivar.py`).
+> El tenant se monta con el código de `2026\demo-fabric-policies` (`desplegar.py`, `ensayar.py`, `desactivar.py`).
 
 ## Resumen
 
@@ -21,7 +21,6 @@
 ### Una semana antes
 
 - [ ] `.env` con el **dominio real** del tenant de demo (`frasohome.onmicrosoft.com` no existe como tenant), la capacidad, el tenant de la agencia y tu usuario de GitHub.
-- [ ] `pwsh .\00-etiquetas.ps1 -Upn <tu admin>`. La publicación de las etiquetas tarda hasta 24 h.
 - [ ] `python desplegar.py` hasta que todo salga con `=`, y apunta los avisos.
 - [ ] `python ensayar.py --login`: login de cada persona en una **ventana privada** (las contraseñas están en `.secrets/personas.json`).
 - [ ] `python ensayar.py` con **los 9 pasos en OK**. Si algo sale FALLO o REVISAR, mira `.cache/ensayo-*.json`.
@@ -129,25 +128,25 @@
 
 ## Demo 3 — Con quién se comparten datos fuera (External data sharing)
 
-**Objetivo:** misma persona y mismo workspace. Lo que decide si los datos salen es la etiqueta y el dominio de destino.
+**Objetivo:** misma persona, mismo workspace y mismos datos. Lo que decide si salen es el dominio de destino, y la lista de dominios es una decisión de gobierno, no de quien comparte.
 
 **Antes de empezar, dilo:** *"Esta política gobierna la compartición externa de datos de Fabric, la que comparte tablas de un lakehouse con otro tenant sin copiarlas. No gobierna compartir un informe de Power BI con un invitado."*
 
 **Estado de partida**
-- `ps_fs_tenant` activo. La política *External data sharing* está en **Advanced** con `E1-marketing-a-agencia`: Grupo *Is any of* `sg-fs-marketing-partners` **Y** Workspace *Is any of* `FS-Marketing-Prod` **Y** Etiqueta *Is any of* **General** **Y** Dominio *Is any of* `@<dominio de la agencia>`.
+- `ps_fs_tenant` activo. La política *External data sharing* está en **Advanced** con `E1-marketing-a-agencia`: Grupo *Is any of* `sg-fs-marketing-partners` **Y** Workspace *Is any of* `FS-Marketing-Prod` **Y** Dominio *Is any of* `@<dominio de la agencia>`.
 - Laura: Member de `FS-Marketing-Prod` y en `sg-fs-marketing-partners`.
-- `LH_Campanas_Marketing` (etiqueta **General**, tabla `campanas_resultados`, 150 filas) y `LH_Clientes_Fidelizacion` (etiqueta **Confidencial**, tabla `clientes_fidelizacion`, 500 filas).
-- **Ninguna compartición externa abierta** en esos lakehouses (las revoca `ensayar.py`).
+- `LH_Campanas_Marketing` (tabla `campanas_resultados`, 150 filas).
+- **Ninguna compartición externa abierta** en el lakehouse (las revoca `ensayar.py`).
 
 **Paso a paso**
 
 | # | Ventana | Qué haces | Qué se ve | Qué dices |
 |---|---|---|---|---|
-| 1 | Nuria · pestaña 2 | Abre **External data sharing** → **Advanced** → despliega **E1** | Cuatro condiciones | "Cuatro condiciones con Y: quién, desde dónde, qué etiqueta y a qué dominio. Aquí el valor por defecto es bloquear todo, así que esta regla solo puede abrir puertas, nunca cerrarlas por accidente." |
-| 2 | Nuria | Señala la condición de **etiqueta** | *Is any of* General | "Fíjate en un detalle: *Is any of General* también bloquea lo que no tiene etiqueta. Si no está etiquetado, no sale. Es la mejor campaña de etiquetado que vas a hacer este año." |
-| 3 | **Laura** · `FS-Marketing-Prod` | En la lista del workspace, **…** junto a `LH_Campanas_Marketing` → **External data share** → selecciona la tabla `campanas_resultados` → **Save and continue** → destinatario `laura.agencia@<dominio agencia>` → **Send** | Se crea la compartición (aparece el enlace o el diálogo de confirmación) | "General, desde Marketing y hacia la agencia: permitido." |
-| 4 | **Laura** · mismo workspace | **…** junto a `LH_Clientes_Fidelizacion` → **External data share** → tabla `clientes_fidelizacion` → mismo destinatario → **Send** | **Bloqueado** | "Misma persona, mismo workspace, misma agencia. Lo que cambia es la etiqueta. La pone Purview, y quien decide es Fabric." |
-| 5 | **Laura** | Repite el paso 3 con `LH_Campanas_Marketing`, pero hacia `laura.agencia@gmail.com` | **Bloqueado** | "Y ni siquiera lo que es General sale hacia un dominio que no está en la lista." |
+| 1 | Nuria · pestaña 2 | Abre **External data sharing** → **Advanced** → despliega **E1** | Tres condiciones | "Tres condiciones con Y: quién, desde dónde y a qué dominio. Aquí el valor por defecto es bloquear todo, así que esta regla solo puede abrir puertas, nunca cerrarlas por accidente." |
+| 2 | Nuria | Señala la condición de **dominio** | *Is any of* `@<dominio de la agencia>` | "Fíjate en esta lista. Hoy tiene un dominio. Cada socio nuevo es una línea más, y esa línea la decide gobierno, no quien comparte. Acordaos de ella, porque en la siguiente demo la vamos a cambiar." |
+| 3 | **Laura** · `FS-Marketing-Prod` | En la lista del workspace, **…** junto a `LH_Campanas_Marketing` → **External data share** → selecciona la tabla `campanas_resultados` → **Save and continue** → destinatario `laura.agencia@<dominio agencia>` → **Send** | Se crea la compartición (aparece el enlace o el diálogo de confirmación) | "Desde Marketing, alguien del grupo y hacia la agencia: permitido." |
+| 4 | **Laura** · mismo workspace | Repite el paso 3, pero hacia `laura.agencia@gmail.com` | **Bloqueado** | "Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista." |
+| 5 | **Laura** | Repite el paso 3 hacia `laura.agencia@agenciaporto.onmicrosoft.com` | **Bloqueado** | "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada. Ahora veréis cómo entra." |
 
 **Si algo falla**
 - **La política no aparece en el editor o E1 se rechazó al desplegar** (el despliegue lo avisa: `reglas no aplicadas: E1`): aplica el **plan B**. Enseña la regla en JSON (`politicas/ps_fs_tenant.json` en VS Code), pon `clip3-external-sharing.mp4` si lo grabaste y dilo en voz alta: *"Esta llega en las próximas semanas; así es como funcionará."*
@@ -202,10 +201,10 @@
 | 09:30 | Nuria | Workspace settings → W0, W1 | — |
 | 10:00 | Marta · ajustes del sandbox | Descripción | ✅ |
 | 10:20 | Marta · ajustes del sandbox | Red de salida | ❌ |
-| 10:45 | Nuria | External data sharing → E1 → etiqueta | — |
-| 11:45 | Laura | Campañas (General) → agencia | ✅ |
-| 12:30 | Laura | Clientes (Confidencial) → agencia | ❌ |
-| 13:00 | Laura | Campañas → gmail.com | ❌ |
+| 10:45 | Nuria | External data sharing → E1 → dominios | — |
+| 11:45 | Laura | Campañas → agencia | ✅ |
+| 12:30 | Laura | Campañas → gmail.com | ❌ |
+| 13:00 | Laura | Campañas → agencia de Oporto | ❌ ("ahora veréis cómo entra") |
 | 13:30 | GitHub | PR → Files changed | "El merge no cambia nada" |
 | 14:30 | Nuria | Policies center | — |
 | 15:00 | Purview | Evento bloqueado de Marta | "Tu simulación es el audit log" |

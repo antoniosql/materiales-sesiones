@@ -52,5 +52,5 @@ def asegurar(f: Cliente, sesion, cfg: dict, est: dict, forzar_datos: bool = Fals
         _cargar_tabla(sesion, ws_id, lh["id"], ruta, d["tabla"], forzar_datos)
         est["lakehouses"][d["nombre"]] = {
             "id": lh["id"], "workspace": d["workspace"], "workspace_id": ws_id,
-            "etiqueta": d["etiqueta"], "tabla": d["tabla"], "ruta_tabla": ruta,
+            "tabla": d["tabla"], "ruta_tabla": ruta,
         }

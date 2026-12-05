@@ -111,14 +111,15 @@ PRUEBAS = [
     Prueba("2.2", 2, "marta", "Activar la protección de red de salida en FS-Ecommerce-Sandbox", "bloqueado",
            activar_proteccion_salida("FS-Ecommerce-Sandbox"),
            "Marta sigue siendo admin de su workspace. Solo ha perdido los dos interruptores que pueden abrir una vía de salida de datos."),
-    Prueba("3.1", 3, "laura", "Compartir LH_Campanas_Marketing (General) con la agencia", "permitido",
-           compartir_fuera("LH_Campanas_Marketing", "dominio")),
-    Prueba("3.2", 3, "laura", "Compartir LH_Clientes_Fidelizacion (Confidencial) con la agencia", "bloqueado",
-           compartir_fuera("LH_Clientes_Fidelizacion", "dominio"),
-           "Misma persona, mismo workspace, misma agencia. Lo que cambia es la etiqueta."),
-    Prueba("3.3", 3, "laura", "Compartir LH_Campanas_Marketing con un dominio no autorizado", "bloqueado",
+    Prueba("3.1", 3, "laura", "Compartir LH_Campanas_Marketing con la agencia", "permitido",
+           compartir_fuera("LH_Campanas_Marketing", "dominio"),
+           "Desde Marketing, por alguien del grupo y hacia la agencia: permitido."),
+    Prueba("3.2", 3, "laura", "Compartir LH_Campanas_Marketing con un dominio no autorizado", "bloqueado",
            compartir_fuera("LH_Campanas_Marketing", "dominio_no_autorizado"),
-           "Y ni siquiera lo que es General sale hacia un dominio que no está en la lista."),
+           "Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista."),
+    Prueba("3.3", 3, "laura", "Compartir LH_Campanas_Marketing con la agencia de Oporto (aún no aprobada)", "bloqueado",
+           compartir_fuera("LH_Campanas_Marketing", "dominio_pr"),
+           "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada. Ahora veréis cómo entra."),
 ]
 
 
