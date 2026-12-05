@@ -180,8 +180,14 @@ def limpiar_restos(ctx: Ctx) -> None:
             continue
         for it in ctx.admin.listar(f"workspaces/{ws}/items"):
             if it["displayName"].startswith(PREFIJO):
-                ctx.admin.llamar("DELETE", f"workspaces/{ws}/items/{it['id']}")
-                log.cambio(f"resto de un ensayo anterior borrado: {nombre}/{it['displayName']}")
+                try:
+                    ctx.admin.llamar("DELETE", f"workspaces/{ws}/items/{it['id']}")
+                except ErrorApi as e:
+                    if e.status == 404:  # item dependiente (SQL endpoint, base KQL) que se borró con su padre
+                        continue
+                    log.aviso(f"no pude borrar el resto {nombre}/{it['displayName']}: {e.codigo} {e.mensaje}")
+                    continue
+                log.cambio(f"resto de un ensayo anterior borrado: {nombre}/{it['displayName']} ({it.get('type')})")
 
 
 def main() -> None:
@@ -252,7 +258,10 @@ def main() -> None:
                 deshacer()
                 log.cambio(descripcion)
             except ErrorApi as e:
-                log.aviso(f"{descripcion}: {e.codigo} {e.mensaje}")
+                if e.status == 404:
+                    log.ok(f"{descripcion}: ya no existía")
+                else:
+                    log.aviso(f"{descripcion}: {e.codigo} {e.mensaje}")
 
     log.paso("Resultado")
     for r in resultados:

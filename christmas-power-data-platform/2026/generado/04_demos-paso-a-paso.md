@@ -2,6 +2,7 @@
 
 > Cómo preparar y ejecutar las tres demos. El contexto de cada una está en `03_slides.md` y la escaleta completa en `02_guion-sesion.md`.
 > El tenant se monta con el código de `2026\demo-fabric-policies` (`desplegar.py`, `ensayar.py`, `desactivar.py`).
+> ¿Sin scripts? El montaje y el ensayo desde el interfaz gráfico están en `06_demos-montaje-interfaz.md`.
 
 ## Resumen
 
