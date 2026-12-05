@@ -1,6 +1,6 @@
 # Escenario de las demos de Fabric Policies (FraSoHome): personas, grupos, workspaces, datos y políticas.
 #
-# Lo que depende de TU entorno (tenant, capacidad, agencia, GitHub...) no se cambia aquí: va en .env
+# Lo que depende de TU entorno (tenant, capacidad, agencia...) no se cambia aquí: va en .env
 # (copia .env.example a .env). Este fichero lo lee con ${VARIABLE}:
 #   ${VAR}            obligatoria: falla si no está definida
 #   ${VAR:-defecto}   opcional: usa 'defecto' si no está definida o está vacía
@@ -55,7 +55,7 @@ workspaces:
     descripcion: "Sandbox del equipo de e-commerce"
     roles: {marta: Admin, nuria: Viewer}
   FS-Gobierno:
-    descripcion: "Plataforma · policy sets de Fabric (conectado a Git)"
+    descripcion: "Plataforma · policy sets de Fabric"
     roles: {nuria: Admin}
 
 # Lakehouses con datos sintéticos de FraSoHome.
@@ -66,7 +66,7 @@ agencia:
   dominio: ${FS_AGENCIA_DOMINIO}                              # tenant de demo que hace de agencia
   destinatario: ${FS_AGENCIA_DESTINATARIO:-laura.agencia}     # parte local del correo del destinatario
   tenant_id: ${FS_AGENCIA_TENANT_ID:-}                        # opcional: GUID del tenant de la agencia
-  dominio_pr: ${FS_AGENCIA_DOMINIO_PR:-agenciaporto.onmicrosoft.com}   # el dominio que añade el PR de la demo 4
+  dominio_pendiente: ${FS_AGENCIA_PENDIENTE:-agenciaporto.onmicrosoft.com}   # agencia aún no aprobada (demo 3.3)
   dominio_no_autorizado: ${FS_DOMINIO_NO_AUTORIZADO:-gmail.com}
 
 # Tenant settings. Se buscan por título (sin distinguir mayúsculas). 'grupos' es el mínimo que
@@ -85,15 +85,3 @@ politicas:
     - {nombre: ps_fs_capacidad_prod, ambito: Capacity, plantilla: politicas/ps_fs_capacidad_prod.json}
     - {nombre: ps_fs_tenant,         ambito: Tenant,   plantilla: politicas/ps_fs_tenant.json}
 
-git:
-  habilitado: ${FS_GIT_HABILITADO:-true}
-  propietario: ${FS_GITHUB_PROPIETARIO:-}             # usuario u organización de GitHub (obligatorio si habilitado)
-  repositorio: ${FS_GITHUB_REPOSITORIO:-frasohome-gobierno-fabric}
-  rama: ${FS_GITHUB_RAMA:-main}
-  directorio: ${FS_GITHUB_DIRECTORIO:-/fabric}
-  conexion_fabric: ${FS_FABRIC_CONEXION_GIT:-frasohome-github}   # nombre de la conexión de Fabric con el PAT
-  connection_id: ${FS_FABRIC_CONNECTION_ID:-}                    # opcional: usa una conexión que ya exista
-  # El PAT se lee de GITHUB_TOKEN (en .env o en el entorno) o de `gh auth token`.
-  pr:
-    rama: demo/agencia-porto
-    titulo: "Añadir la agencia de Oporto a E1"

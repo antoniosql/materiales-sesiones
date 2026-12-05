@@ -39,7 +39,7 @@ def cargar_env(ruta: str | Path | None = None) -> None:
         previo = os.environ.get(clave)
         if previo is None:
             os.environ[clave] = valor
-        elif previo != valor and clave != "GITHUB_TOKEN":
+        elif previo != valor:
             print(f"  ! {clave}: uso '{previo}' (variable del entorno) en vez de '{valor}' ({ruta.name}). "
                   f"Para usar la del fichero: Remove-Item Env:{clave}  (o abre un terminal nuevo)")
 

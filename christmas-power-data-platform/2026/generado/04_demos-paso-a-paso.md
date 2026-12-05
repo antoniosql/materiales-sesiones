@@ -1,16 +1,15 @@
 # Gobierna Microsoft Fabric con las nuevas Fabric Policies — Demos paso a paso
 
-> Cómo preparar y ejecutar las cuatro demos. El contexto de cada una está en `03_slides.md` y la escaleta completa en `02_guion-sesion.md`.
+> Cómo preparar y ejecutar las tres demos. El contexto de cada una está en `03_slides.md` y la escaleta completa en `02_guion-sesion.md`.
 > El tenant se monta con el código de `2026\demo-fabric-policies` (`desplegar.py`, `ensayar.py`, `desactivar.py`).
 
 ## Resumen
 
 | Demo | Min | Persona en pantalla | Política | Ámbito | Policy set | Comprobación en `ensayar.py` |
 |---|---|---|---|---|---|---|
-| 1 · Quién crea qué | 06:00–09:30 (3'30") | Nuria → Marta → David | Item creation | Capacidad `FS-PROD` | `ps_fs_capacidad_prod` | 1.1 · 1.2 · 1.3 · 1.4 |
-| 2 · Ajustes de workspace | 09:30–10:45 (1'15") | Nuria → Marta | Workspace settings editing | Tenant | `ps_fs_tenant` | 2.1 · 2.2 |
-| 3 · Compartir fuera | 10:45–13:30 (2'45") | Nuria → Laura | External data sharing | Tenant | `ps_fs_tenant` | 3.1 · 3.2 · 3.3 |
-| 4 · Gobierno como código | 13:30–15:45 (2'15") | Navegador de GitHub → Nuria → Purview | — | — | `ps_fs_tenant` | (PR + audit log del ensayo) |
+| 1 · Quién crea qué | 06:00–10:00 (4') | Nuria → Marta → David | Item creation | Capacidad `FS-PROD` | `ps_fs_capacidad_prod` | 1.1 · 1.2 · 1.3 · 1.4 |
+| 2 · Ajustes de workspace | 10:00–11:15 (1'15") | Nuria → Marta | Workspace settings editing | Tenant | `ps_fs_tenant` | 2.1 · 2.2 |
+| 3 · Compartir fuera | 11:15–14:00 (2'45") | Nuria → Laura | External data sharing | Tenant | `ps_fs_tenant` | 3.1 · 3.2 · 3.3 |
 
 **Regla de oro en directo: no se activa nada.** Los dos policy sets están activos desde al menos una hora antes. Cualquier activación tarda hasta 15 minutos y puede cambiar el resultado de las demos.
 
@@ -20,7 +19,7 @@
 
 ### Una semana antes
 
-- [ ] `.env` con el **dominio real** del tenant de demo (`frasohome.onmicrosoft.com` no existe como tenant), la capacidad, el tenant de la agencia y tu usuario de GitHub.
+- [ ] `.env` con el **dominio real** del tenant de demo (`frasohome.onmicrosoft.com` no existe como tenant), la capacidad y el tenant de la agencia.
 - [ ] `python desplegar.py` hasta que todo salga con `=`, y apunta los avisos.
 - [ ] `python ensayar.py --login`: login de cada persona en una **ventana privada** (las contraseñas están en `.secrets/personas.json`).
 - [ ] `python ensayar.py` con **los 9 pasos en OK**. Si algo sale FALLO o REVISAR, mira `.cache/ensayo-*.json`.
@@ -29,14 +28,12 @@
   - `clip1-item-creation.mp4`: pasos 4, 5 y 7 de la demo 1
   - `clip2-workspace-settings.mp4`: pasos 2 y 3 de la demo 2
   - `clip3-external-sharing.mp4`: pasos 3, 4 y 5 de la demo 3
-- [ ] Haz **captura del mensaje de bloqueo** de cada paso bloqueado y pégalas en las slides ocultas 15b y 15c (PR y audit log).
+- [ ] Haz **captura del mensaje de bloqueo** de cada paso bloqueado: es tu respaldo si la UI falla en directo.
 
 ### La víspera (10 dic)
 
 - [ ] `python desplegar.py`: todo con `=`. Si cambia algo y se reactiva un set, espera 15 minutos.
-- [ ] `python ensayar.py`: 9/9 OK. **Este ensayo deja los eventos de auditoría que enseñarás en la demo 4.**
-- [ ] En el portal de Purview, guarda la búsqueda de auditoría (ver demo 4, paso 4) y comprueba que ya aparecen los eventos de Marta.
-- [ ] Comprueba que el PR `demo/agencia-porto` sigue **abierto y sin fusionar**.
+- [ ] `python ensayar.py`: 9/9 OK.
 
 ### 1 hora antes
 
@@ -48,14 +45,11 @@
 |---|---|---|
 | Nuria | 1 · Policy set de capacidad | `FS-Gobierno` → `ps_fs_capacidad_prod` |
 | Nuria | 2 · Policy set de tenant | `FS-Gobierno` → `ps_fs_tenant` |
-| Nuria | 3 · Policies center | OneLake catalog → **Govern** → **Policies** |
 | Marta | 1 · Producción de Ventas | workspace `FS-Ventas-Prod` |
 | Marta | 2 · Sandbox | workspace `FS-Ecommerce-Sandbox` |
 | Marta | 3 · Ajustes del sandbox | `FS-Ecommerce-Sandbox` → *Workspace settings* |
 | David | 1 · Producción de Ventas | workspace `FS-Ventas-Prod` |
 | Laura | 1 · Marketing | workspace `FS-Marketing-Prod` |
-| Navegador personal | 1 · PR | `github.com/<tú>/frasohome-gobierno-fabric/pulls` |
-| Navegador personal | 2 · Auditoría | Portal de Purview → **Audit** → búsqueda guardada |
 
 - [ ] Zoom del navegador al **125 %** en todos los perfiles.
 - [ ] Terminal abierta en la carpeta del código, por si toca el plan B (`ensayar.py --pausa`).
@@ -143,44 +137,16 @@
 | # | Ventana | Qué haces | Qué se ve | Qué dices |
 |---|---|---|---|---|
 | 1 | Nuria · pestaña 2 | Abre **External data sharing** → **Advanced** → despliega **E1** | Tres condiciones | "Tres condiciones con Y: quién, desde dónde y a qué dominio. Aquí el valor por defecto es bloquear todo, así que esta regla solo puede abrir puertas, nunca cerrarlas por accidente." |
-| 2 | Nuria | Señala la condición de **dominio** | *Is any of* `@<dominio de la agencia>` | "Fíjate en esta lista. Hoy tiene un dominio. Cada socio nuevo es una línea más, y esa línea la decide gobierno, no quien comparte. Acordaos de ella, porque en la siguiente demo la vamos a cambiar." |
+| 2 | Nuria | Señala la condición de **dominio** | *Is any of* `@<dominio de la agencia>` | "Fíjate en esta lista. Hoy tiene un dominio. Cada socio nuevo es una línea más, y esa línea la decide gobierno, no quien comparte." |
 | 3 | **Laura** · `FS-Marketing-Prod` | En la lista del workspace, **…** junto a `LH_Campanas_Marketing` → **External data share** → selecciona la tabla `campanas_resultados` → **Save and continue** → destinatario `laura.agencia@<dominio agencia>` → **Send** | Se crea la compartición (aparece el enlace o el diálogo de confirmación) | "Desde Marketing, alguien del grupo y hacia la agencia: permitido." |
 | 4 | **Laura** · mismo workspace | Repite el paso 3, pero hacia `laura.agencia@gmail.com` | **Bloqueado** | "Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista." |
-| 5 | **Laura** | Repite el paso 3 hacia `laura.agencia@agenciaporto.onmicrosoft.com` | **Bloqueado** | "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada. Ahora veréis cómo entra." |
+| 5 | **Laura** | Repite el paso 3 hacia `laura.agencia@agenciaporto.onmicrosoft.com` | **Bloqueado** | "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada: hasta que alguien la añada a la lista." |
 
 **Si algo falla**
 - **La política no aparece en el editor o E1 se rechazó al desplegar** (el despliegue lo avisa: `reglas no aplicadas: E1`): aplica el **plan B**. Enseña la regla en JSON (`politicas/ps_fs_tenant.json` en VS Code), pon `clip3-external-sharing.mp4` si lo grabaste y dilo en voz alta: *"Esta llega en las próximas semanas; así es como funcionará."*
 - **El paso 3 falla con un error que no es de política** (el destinatario no existe): el tenant de la agencia está mal en `.env` (`FS_AGENCIA_DOMINIO`). Sigue con los pasos 4 y 5, que demuestran el bloqueo igualmente.
 
 **Después de la demo:** revoca la compartición del paso 3 (lakehouse → **Manage external data shares** → **Revoke**), o ejecuta `python ensayar.py --demo 3`.
-
----
-
-## Demo 4 — Gobierno como código y auditoría
-
-**Objetivo:** una política se revisa como código, se activa por una persona con nombre y deja rastro.
-
-**Estado de partida**
-- `FS-Gobierno` conectado al repo `frasohome-gobierno-fabric` (rama `main`, carpeta `/fabric`), con los dos policy sets ya en Git.
-- PR **abierto y sin fusionar**: "Añadir la agencia de Oporto a E1" (rama `demo/agencia-porto`), con un diff de una línea en `ps_fs_tenant.PolicySet/policySet.json`.
-- Búsqueda de auditoría guardada en Purview con los eventos del ensayo de la víspera.
-
-**Paso a paso**
-
-| # | Ventana | Qué haces | Qué se ve | Qué dices |
-|---|---|---|---|---|
-| 1 | Navegador personal · pestaña PR | Abre el PR → pestaña **Files changed** | El diff: `+ "@agenciaporto.onmicrosoft.com"` debajo del dominio de la agencia actual | "Esto es una revisión de código de una política de gobierno. Hay autor, revisor, motivo y diff. Pregúntate cuándo fue la última vez que viste algo así para un cambio en un tenant setting." |
-| 2 | Misma pestaña | Señala el texto del PR: *"fusionar este PR no cambia nada en Fabric"*. **No fusiones** | — | "**El merge no cambia nada.** Después hay que sincronizar el workspace, y la activación no se puede hacer desde Git: siempre hay una persona con nombre, una administradora de Fabric o de capacidad, que pulsa Activar. Para mí no es una limitación: es el control." |
-| 3 | **Nuria** · pestaña 3 (Policies center) | Muestra los dos ámbitos: **Tenant** → `ps_fs_tenant` activo y **Capacidad FS-PROD** → `ps_fs_capacidad_prod` activo | La vista de gobierno con el estado de cada ámbito | "Desde aquí ve el tenant entero quien tiene que verlo. Un administrador de capacidad solo ve sus capacidades." |
-| 4 | Navegador personal · pestaña Auditoría | Búsqueda guardada (**Audit** → **Search**): fechas de la víspera a hoy, usuario `marta.r@<tu dominio>`, actividades de Fabric. Abre el evento de **creación de notebook bloqueada** en `FS-Ventas-Prod` → panel de detalle | Usuario, workspace, operación y resultado | "No hay modo simulación. Tu simulación es esto: una capacidad de pruebas, un usuario dentro del grupo, otro fuera y el audit log. Cada evaluación, permitida o bloqueada, queda registrada." |
-
-> En el ensayo, apunta el **nombre exacto de la operación** que registra Fabric al evaluar una política: no está documentado. Guárdalo como filtro en la búsqueda.
-
-**Si algo falla**
-- Si GitHub o Purview no cargan: usa las slides ocultas **15b** (PR) y **15c** (audit log), con las capturas del ensayo.
-- **No actives nada en directo.**
-
-**Después de la demo:** nada. El PR se queda abierto para la próxima vez. Si lo fusionas por error, `desplegar.py` te avisará; revierte el commit en `main` y sincroniza `FS-Gobierno`.
 
 ---
 
@@ -198,13 +164,11 @@
 | 07:45 | Marta · Sandbox | Notebook | ✅ |
 | 08:15 | David · Ventas-Prod | Lakehouse | ✅ |
 | 08:45 | David · Ventas-Prod | Eventhouse | ❌ |
-| 09:30 | Nuria | Workspace settings → W0, W1 | — |
-| 10:00 | Marta · ajustes del sandbox | Descripción | ✅ |
-| 10:20 | Marta · ajustes del sandbox | Red de salida | ❌ |
-| 10:45 | Nuria | External data sharing → E1 → dominios | — |
-| 11:45 | Laura | Campañas → agencia | ✅ |
-| 12:30 | Laura | Campañas → gmail.com | ❌ |
-| 13:00 | Laura | Campañas → agencia de Oporto | ❌ ("ahora veréis cómo entra") |
-| 13:30 | GitHub | PR → Files changed | "El merge no cambia nada" |
-| 14:30 | Nuria | Policies center | — |
-| 15:00 | Purview | Evento bloqueado de Marta | "Tu simulación es el audit log" |
+| 10:00 | Nuria | Workspace settings → W0, W1 | — |
+| 10:30 | Marta · ajustes del sandbox | Descripción | ✅ |
+| 10:50 | Marta · ajustes del sandbox | Red de salida | ❌ |
+| 11:15 | Nuria | External data sharing → E1 → dominios | — |
+| 12:15 | Laura | Campañas → agencia | ✅ |
+| 13:00 | Laura | Campañas → gmail.com | ❌ |
+| 13:30 | Laura | Campañas → agencia de Oporto | ❌ ("hasta que alguien la añada a la lista") |
+| 14:00 | Slides | Siete trampas y checklist | — |

@@ -8,7 +8,7 @@
 | Sesión | Christmas Power Data Platform 2026 · online · 20 minutos en directo |
 | Ponente | Antonio José Soto Rodríguez |
 | Tesis | **"Lo que no está en la lista, no pasa."** |
-| Slides | 23 en total: 7 de la plantilla (portada, patrocinadores ×2, título, ponente, preguntas y gracias) + agenda + 15 de contenido, 2 de ellas ocultas como respaldo |
+| Slides | 20 en total: 7 de la plantilla (portada, patrocinadores ×2, título, ponente, preguntas y gracias) + agenda + 12 de contenido |
 | Notas del orador | Cada slide lleva en las notas el texto literal que se dice |
 
 ## Mapa de la presentación
@@ -27,17 +27,14 @@
 | 10 | Cómo se evalúa | Contenido | 04:00 | Flujo |
 | 11 | Lo que NO hacen | Contenido | 05:00 | Tarjetas |
 | 12 | Demo 1 · Item creation | Separador (slide 3) | 06:00 | Separador |
-| 13 | Demo 2 · Workspace settings | Separador | 09:30 | Separador |
-| 14 | Demo 3 · External data sharing | Separador | 10:45 | Separador |
-| 15 | Demo 4 · Gobierno como código | Separador | 13:30 | Separador |
-| 15b | *(oculta)* Captura del PR | Contenido | — | Respaldo |
-| 15c | *(oculta)* Captura del audit log | Contenido | — | Respaldo |
-| 16 | Siete trampas | Contenido | 15:45 | Rejilla |
-| 17 | La checklist | Contenido | 17:15 | Pasos |
-| 18 | Lo que no está en la lista, no pasa | Lienzo | 18:15 | Frase + QR |
-| 19 | Preguntas | Slide 9 | 19:30 | Plantilla |
-| 20 | Patrocinadores | Slide 10 | — | Plantilla |
-| 21 | ¡Gracias! | Slide 11 | — | Plantilla |
+| 13 | Demo 2 · Workspace settings | Separador | 10:00 | Separador |
+| 14 | Demo 3 · External data sharing | Separador | 11:15 | Separador |
+| 15 | Siete trampas | Contenido | 14:00 | Rejilla |
+| 16 | La checklist | Contenido | 15:30 | Pasos |
+| 17 | Lo que no está en la lista, no pasa | Lienzo | 16:30 | Frase + QR |
+| 18 | Preguntas | Slide 9 | 17:45 | Plantilla |
+| 19 | Patrocinadores | Slide 10 | — | Plantilla |
+| 20 | ¡Gracias! | Slide 11 | — | Plantilla |
 
 ---
 
@@ -73,11 +70,11 @@ Sin cambios. Pásala sin comentarla, o di una frase de agradecimiento si el mode
 **En pantalla**
 1. El problema: interruptores de todo o nada
 2. Cómo funcionan las Fabric Policies
-3. Cuatro demos con FraSoHome
+3. Tres demos con FraSoHome
 4. Antes de activarlas
 
 **Notas**
-> "Veinte minutos: el problema, cómo funcionan, cuatro demos y lo que tienes que saber antes de activarlas en tu tenant."
+> "Veinte minutos: el problema, cómo funcionan, tres demos y lo que tienes que saber antes de activarlas en tu tenant."
 
 ## 6 · La lista de Papá Noel
 
@@ -195,22 +192,7 @@ Recuadro:
 
 **Notas** → demo 3. Frase clave: *"Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista."*
 
-## 15 · Demo 4 — Una política es código
-
-**Separador**
-- Antetítulo: DEMO 4 · GIT + POLICIES CENTER + AUDIT LOG
-- Título: Una política es código
-- Tres pasos: **PR** → **merge** → **activación (humana)**
-
-**Notas** → demo 4. Frase clave: *"El merge no cambia nada. Siempre hay una persona con nombre que pulsa Activar."*
-
-## 15b · *(oculta)* Respaldo: el PR
-Hueco para la captura del PR "Añadir la agencia de Oporto a E1" con su diff de una línea. **Pégala después del ensayo.**
-
-## 15c · *(oculta)* Respaldo: el audit log
-Hueco para la captura del evento bloqueado de Marta en Purview. **Pégala después del ensayo.**
-
-## 16 · Siete trampas
+## 15 · Siete trampas
 
 **Título:** Siete trampas antes de activarlas
 
@@ -229,26 +211,26 @@ Hueco para la captura del evento bloqueado de Marta en Purview. **Pégala despu�
 **Notas**
 > "La número cinco os va a doler. Muchísimos tenants españoles tienen sus capacidades en West Europe. Si es tu caso, hoy esto no te aplica, pero no esperes a que llegue para diseñar tus reglas. Y la número uno es la que más tenants va a romper: en cuanto escribes una regla, todo lo demás se bloquea."
 
-## 17 · La checklist
+## 16 · La checklist
 
 **Título:** Cómo activarlas sin romper nada
 
 **En pantalla**: 8 pasos numerados en dos columnas.
 1. Revisa la región de tus capacidades
 2. Activa *Policies (preview)* solo para el grupo de administración
-3. Crea un workspace de gobierno conectado a Git
+3. Crea un workspace de gobierno con acceso restringido
 4. Empieza por la compartición externa: solo abre puertas
 5. Después, creación de items en producción, con su R0
 6. Ajustes de workspace, lo último
 7. Documenta cada regla: en el JSON solo hay identificadores
-8. PR → revisión → merge → activación con nombre → 15 min → audit log
+8. Regla documentada → prueba fuera de producción → activación con nombre → 15 min → comprobación
 
 Frase al pie: *Las políticas ejecutan decisiones. No las toman.*
 
 **Notas**
 > "Y antes de todo esto, un paso que ninguna herramienta da por ti: acordar qué es producción, quién es dueño de cada workspace y con quién se pueden compartir datos fuera. Las políticas ejecutan decisiones. No las toman."
 
-## 18 · Lo que no está en la lista, no pasa
+## 17 · Lo que no está en la lista, no pasa
 
 **En pantalla** (frase grande + QR de feedback)
 > **Lo que no está en la lista, no pasa.**
@@ -258,13 +240,13 @@ Frase al pie: *Las políticas ejecutan decisiones. No las toman.*
 - Cienciaterapia: *si esta sesión te ha ahorrado una tarde de sustos, esa tarde vale una donación*
 
 **Notas**
-> "Hoy hemos visto tres listas: quién crea qué en producción, quién toca los ajustes de seguridad y qué datos salen y hacia dónde. Las tres se escriben igual: primero la regla que deja todo como estaba y después la que restringe. Y las tres viven en Git, con un PR, una activación con nombre y un audit log. El patrón de reglas y la checklist están en el enlace del chat. Y otra vez: Cienciaterapia. Si esta sesión te ha ahorrado una tarde de sustos, esa tarde vale una donación. Feliz Navidad, y gracias."
+> "Hoy hemos visto tres listas: quién crea qué en producción, quién toca los ajustes de seguridad y qué datos salen y hacia dónde. Las tres se escriben igual: primero la regla que deja todo como estaba y después la que restringe. Y las tres se activan igual: con nombre, con quince minutos de margen y nunca en mitad de un cierre. El patrón de reglas y la checklist están en el enlace del chat. Y otra vez: Cienciaterapia. Si esta sesión te ha ahorrado una tarde de sustos, esa tarde vale una donación. Feliz Navidad, y gracias."
 
-## 19 · Preguntas
-Sin cambios. Úsala en el colchón final si hay una pregunta en el chat. Las respuestas preparadas están en el guion.
+## 18 · Preguntas
+Sin cambios. Úsala en el bloque final de preguntas del chat. Las respuestas preparadas están en el guion.
 
-## 20 · Patrocinadores
+## 19 · Patrocinadores
 Sin cambios.
 
-## 21 · ¡Gracias!
+## 20 · ¡Gracias!
 Sin cambios.

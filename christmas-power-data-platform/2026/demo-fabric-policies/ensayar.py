@@ -1,7 +1,7 @@
-"""Ejecuta las demos 1-3 con la identidad de cada persona y comprueba que pasa lo que dice el guion.
+"""Ejecuta las tres demos con la identidad de cada persona y comprueba que pasa lo que dice el guion.
 
     python ensayar.py --login          # una vez: inicia sesión como cada persona (ventana privada)
-    python ensayar.py                  # ensayo completo, con limpieza; deja eventos en el audit log
+    python ensayar.py                  # ensayo completo, con limpieza
     python ensayar.py --demo 3         # solo una demo
     python ensayar.py --pausa          # paso a paso con la frase del guion (plan B en directo)
     python ensayar.py --sin-limpiar    # deja creado lo que se haya permitido
@@ -118,8 +118,8 @@ PRUEBAS = [
            compartir_fuera("LH_Campanas_Marketing", "dominio_no_autorizado"),
            "Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista."),
     Prueba("3.3", 3, "laura", "Compartir LH_Campanas_Marketing con la agencia de Oporto (aún no aprobada)", "bloqueado",
-           compartir_fuera("LH_Campanas_Marketing", "dominio_pr"),
-           "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada. Ahora veréis cómo entra."),
+           compartir_fuera("LH_Campanas_Marketing", "dominio_pendiente"),
+           "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada: hasta que alguien la añada a la lista."),
 ]
 
 
@@ -152,6 +152,27 @@ def comprobar_propagacion(est: dict) -> None:
         log.aviso(f"La última activación fue hace menos de 15 minutos: hasta las {hora} los resultados pueden no ser fiables.")
 
 
+def comprobar_despliegue(cfg: dict, est: dict, pruebas: list) -> None:
+    """Antes de ensayar: que el despliegue esté completo y que haya sesión de cada persona que actúa."""
+    problemas = []
+    faltan_ws = [w for w in cfg["workspaces"] if w not in est["workspaces"]]
+    faltan_lh = [d["nombre"] for d in cfg["lakehouses"] if d["nombre"] not in est["lakehouses"]]
+    faltan_ps = [s["nombre"] for s in cfg["politicas"]["sets"] if s["nombre"] not in est["politicas"]]
+    if faltan_ws:
+        problemas.append(f"workspaces sin desplegar: {', '.join(faltan_ws)}  ->  python desplegar.py")
+    if faltan_lh:
+        problemas.append(f"lakehouses sin desplegar: {', '.join(faltan_lh)}  ->  python desplegar.py --desde datos")
+    if faltan_ps:
+        problemas.append(f"policy sets sin desplegar: {', '.join(faltan_ps)}  ->  python desplegar.py --desde politicas")
+    sin_sesion = [cfg["personas"][c]["nombre"] for c in dict.fromkeys(p.persona for p in pruebas)
+                  if not Sesion(cfg, f"persona_{c}", login_hint=upn(cfg, c)).usuario()]
+    if sin_sesion:
+        problemas.append(f"sin sesión guardada: {', '.join(sin_sesion)}  ->  python ensayar.py --login "
+                         "(solo pide login a quien le falte)")
+    if problemas:
+        raise SystemExit("No se puede ensayar todavía:\n  - " + "\n  - ".join(problemas))
+
+
 def limpiar_restos(ctx: Ctx) -> None:
     for nombre in ("FS-Ventas-Prod", "FS-Ecommerce-Sandbox"):
         ws = ctx.est["workspaces"].get(nombre)
@@ -179,8 +200,8 @@ def main() -> None:
         return
 
     est = leer_estado()
-    if not est.get("workspaces"):
-        raise SystemExit("No hay estado de despliegue. Ejecuta primero python desplegar.py")
+    pruebas = [x for x in PRUEBAS if not args.demo or x.demo in args.demo]
+    comprobar_despliegue(cfg, est, pruebas)
     ctx = Ctx(cfg, est, Cliente(Sesion(cfg, "admin"), FABRIC))
     for clave in cfg["personas"]:
         ctx.personas[clave] = Cliente(Sesion(cfg, f"persona_{clave}", login_hint=upn(cfg, clave)), FABRIC)
@@ -192,7 +213,7 @@ def main() -> None:
     limpiar_restos(ctx)
 
     resultados = []
-    for prueba in [x for x in PRUEBAS if not args.demo or x.demo in args.demo]:
+    for prueba in pruebas:
         nombre = cfg["personas"][prueba.persona]["nombre"]
         log.paso(f"Demo {prueba.demo} · {prueba.id} · {nombre}: {prueba.accion}  (esperado: {prueba.espera})")
         if args.pausa:
@@ -241,7 +262,6 @@ def main() -> None:
     salida = CACHE / f"ensayo-{datetime.now():%Y%m%d-%H%M}.json"
     salida.write_text(json.dumps(resultados, indent=2, ensure_ascii=False), encoding="utf-8")
     log.info(f"Detalle y mensajes de bloqueo: {salida}")
-    log.info("Los eventos de este ensayo aparecerán en Purview > Auditoría (puede tardar): úsalos en la demo 4.")
     raise SystemExit(0 if all(r["veredicto"] == "OK" for r in resultados) else 1)
 
 

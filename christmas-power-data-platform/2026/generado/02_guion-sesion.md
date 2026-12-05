@@ -7,7 +7,7 @@
 | Idioma | Español |
 | Nivel | 200–300 |
 | Caso | **FraSoHome**: retail de hogar con tiendas, e-commerce y fidelización; tenant `frasohome.onmicrosoft.com` |
-| Slides | 14 + 4 demos en vivo (con clip grabado de respaldo para cada una) |
+| Slides | 13 + 3 demos en vivo (con clip grabado de respaldo para cada una) |
 | Franja | *Confirmar en Sessionize* |
 
 ## La tesis en una frase
@@ -18,7 +18,7 @@
 
 1. **Las Fabric Policies convierten interruptores de todo o nada en reglas con condiciones**: quién, dónde, qué tipo de item, qué ajuste y a qué dominio.
 2. **Funcionan como una lista de permitidos.** En cuanto escribes la primera regla, todo lo que no encaja queda bloqueado. Por eso la primera regla que se escribe es la que deja el resto como estaba.
-3. **Una política es un item de Fabric: se versiona, se revisa en un PR y se audita.** Lo único que no pasa por Git es la activación, y eso es bueno.
+3. **Activarlas es la parte delicada.** No hay modo simulación, tardan hasta 15 minutos en aplicarse y la preview no está en todas las regiones: se prueban fuera de producción y se activan con calma.
 
 ## Escaleta
 
@@ -27,27 +27,26 @@
 | 00:00–01:00 | Apertura | La lista de Papá Noel | — |
 | 01:00–03:00 | El problema | FraSoHome y sus interruptores | — |
 | 03:00–06:00 | Cómo funcionan | Policy set, ámbitos, reglas y condiciones | — |
-| 06:00–09:30 | Demo 1 | Quién crea qué en la capacidad de producción | **Item creation** |
-| 09:30–10:45 | Demo 2 | Qué ajustes de workspace se pueden tocar | **Workspace settings** |
-| 10:45–13:30 | Demo 3 | Con quién se comparten datos fuera | **External data sharing** |
-| 13:30–15:45 | Demo 4 | Gobierno como código y auditoría | **Git + Policies center + audit log** |
-| 15:45–18:15 | Antes de activarlas | Siete trampas y la checklist | — |
-| 18:15–19:30 | Cierre | La frase final y los recursos | — |
-| 19:30–20:00 | Colchón | Una pregunta del chat si hay tiempo | — |
+| 06:00–10:00 | Demo 1 | Quién crea qué en la capacidad de producción | **Item creation** |
+| 10:00–11:15 | Demo 2 | Qué ajustes de workspace se pueden tocar | **Workspace settings** |
+| 11:15–14:00 | Demo 3 | Con quién se comparten datos fuera | **External data sharing** |
+| 14:00–16:30 | Antes de activarlas | Siete trampas y la checklist | — |
+| 16:30–17:45 | Cierre | La frase final y los recursos | — |
+| 17:45–20:00 | Preguntas | Preguntas del chat | — |
 
-**Puntos de control.** En el 06:00 tienes que estar abriendo el policy set de la demo 1. En el 13:30, en el repositorio Git. En el 15:45, en la slide de las trampas. Si llegas tarde a cualquiera de ellos, aplica los *Recortes* del final.
+**Puntos de control.** En el 06:00 tienes que estar abriendo el policy set de la demo 1. En el 11:15, en la demo 3. En el 14:00, en la slide de las trampas. Si llegas tarde a cualquiera de ellos, aplica los *Recortes* del final.
 
 ---
 
 ## Antes de salir en directo
 
 - [ ] **Las dos políticas activadas al menos 1 hora antes.** Tardan hasta 15 minutos en aplicarse y en directo no se activa nada.
-- [ ] **Ensayo completo de las demos 1–3 la víspera**, para que existan eventos de evaluación en el audit log. La búsqueda de auditoría de la demo 4 va **ya ejecutada y abierta en una pestaña**: los eventos pueden tardar en aparecer.
+- [ ] **Ensayo completo de las tres demos la víspera** (`python ensayar.py`), para confirmar que cada paso responde como dice el guion y capturar los mensajes de bloqueo.
 - [ ] **Un perfil de navegador por persona** (Nuria, David, Marta y Laura), con la sesión ya iniciada y el zoom al 125 %. No se cambia de usuario cerrando sesión en directo.
 - [ ] Pestañas abiertas en el orden de la escaleta (ver *Preparación del tenant*).
 - [ ] **Clips de respaldo** de ≤60 s por demo, en local y no en streaming.
 - [ ] Revisar el *Anexo B — Por verificar*. Fabric Policies está en preview y algo puede haber cambiado desde que escribí esto.
-- [ ] Enlace del repositorio o del handout listo para pegarlo en el chat.
+- [ ] Enlace del handout listo para pegarlo en el chat.
 - [ ] Notificaciones del sistema, Teams y Outlook silenciados.
 
 ---
@@ -142,7 +141,7 @@ Y en un recuadro:
 
 ---
 
-## 06:00–09:30 · Demo 1 — Quién crea qué en producción (Item creation)
+## 06:00–10:00 · Demo 1 — Quién crea qué en producción (Item creation)
 
 **Slide 8 — Título de la demo + la regla en castellano:**
 
@@ -166,7 +165,7 @@ Y en un recuadro:
 
 ---
 
-## 09:30–10:45 · Demo 2 — Qué ajustes de workspace se pueden tocar
+## 10:00–11:15 · Demo 2 — Qué ajustes de workspace se pueden tocar
 
 **Slide 9 — La regla en castellano:**
 
@@ -184,7 +183,7 @@ Y en un recuadro:
 
 ---
 
-## 10:45–13:30 · Demo 3 — Con quién se comparten datos fuera (External data sharing)
+## 11:15–14:00 · Demo 3 — Con quién se comparten datos fuera (External data sharing)
 
 **Slide 10 — La regla en castellano:**
 
@@ -195,10 +194,10 @@ Y en un recuadro:
 | # | Quién / dónde | Qué haces | Qué dices |
 |---|---|---|---|
 | 1 | **Nuria S.** · `ps_fs_tenant` | Abrir **External data sharing → Advanced**. Regla `E1-marketing-a-agencia`: Grupos *Is any of* `sg-fs-marketing-partners` · Workspaces *Is any of* `FS-Marketing-Prod` · Dominio del destinatario *Is any of* `@agenciabrisa.onmicrosoft.com` | "Tres condiciones con Y: quién, desde dónde y a qué dominio. Y aquí el valor por defecto es *bloquear todo*, así que esta regla solo puede abrir puertas, nunca cerrarlas por accidente." |
-| 2 | Misma pantalla | Señalar la condición de dominio | "Fíjate en esta lista. Hoy tiene un dominio. Cada socio nuevo es una línea más, y esa línea la decide gobierno, no quien comparte. Acordaos de ella, porque en la siguiente demo la vamos a cambiar." |
+| 2 | Misma pantalla | Señalar la condición de dominio | "Fíjate en esta lista. Hoy tiene un dominio. Cada socio nuevo es una línea más, y esa línea la decide gobierno, no quien comparte." |
 | 3 | **Laura C.** (Marketing, en el grupo) · `FS-Marketing-Prod` · `LH_Campanas_Marketing` | *External data share* → tabla `campanas_resultados` → destinatario `laura.agencia@agenciabrisa.onmicrosoft.com` | Permitido: se crea la compartición. |
 | 4 | **Laura C.** · `LH_Campanas_Marketing` | El mismo flujo, a `@gmail.com` | Bloqueado. "Misma persona, mismo workspace, mismos datos. Lo que cambia es el destino, y ese dominio no está en la lista." |
-| 5 | **Laura C.** · `LH_Campanas_Marketing` | El mismo flujo, a `laura.agencia@agenciaporto.onmicrosoft.com` | Bloqueado. "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada. Ahora veréis cómo entra." (puente a la demo 4) |
+| 5 | **Laura C.** · `LH_Campanas_Marketing` | El mismo flujo, a `laura.agencia@agenciaporto.onmicrosoft.com` | Bloqueado. "La agencia de Oporto empieza a trabajar con nosotros el mes que viene. Hoy, bloqueada: hasta que alguien la añada a la lista." |
 
 > ⚠️ **Plan B.** Cuando se anunció la preview (30 sep 2026), la política de compartición externa venía marcada como *coming soon*, aunque Learn ya la documentaba. Si en tu tenant todavía no aparece: enseña la regla en JSON (*Anexo A*) y el clip 3 si llegaste a grabarlo, y dilo claramente en directo: *"Esta llega en las próximas semanas; así es como funcionará."*
 
@@ -206,26 +205,9 @@ Y en un recuadro:
 
 ---
 
-## 13:30–15:45 · Demo 4 — Gobierno como código y auditoría
+## 14:00–16:30 · Antes de activarlas
 
-**Slide 11 — "Una política es código":** tres iconos: **PR → merge → activación (humana)**.
-
-| # | Dónde | Qué haces | Qué dices |
-|---|---|---|---|
-| 1 | Repo `frasohome-gobierno-fabric` (Azure DevOps o GitHub), conectado al workspace `FS-Gobierno` | Abrir la carpeta del policy set `ps_fs_tenant` y el **PR abierto** "Añadir la agencia de Oporto a E1": el diff añade `@agenciaporto.onmicrosoft.com` a la condición de dominio | "Esto es una revisión de código de una política de gobierno. Hay autor, revisor, motivo y diff. Pregúntate cuándo fue la última vez que viste algo así para un cambio en un tenant setting." |
-| 2 | Mismo repo | Mostrar el PR ya aprobado y el workspace `FS-Gobierno` sincronizado (*Source control*), **sin activar** | "Y ahora lo importante: **el merge no cambia nada.** La activación no se puede hacer desde Git. Siempre hay una persona con nombre, una administradora de Fabric o de capacidad, que pulsa *Activar*. Para mí no es una limitación: es el control." |
-| 3 | **OneLake catalog → Govern → Policies center** | Mostrar los dos ámbitos (tenant y capacidad `FS-PROD`), cuál está activo en cada uno y su estado | "Desde aquí ve el tenant entero quien tiene que verlo. Un administrador de capacidad solo ve sus capacidades." |
-| 4 | **Portal de Purview → Auditoría** (búsqueda ya ejecutada) | Abrir un evento **bloqueado** del ensayo: el de Marta creando un notebook en `FS-Ventas-Prod`. Señalar el usuario, el workspace y el resultado | "No hay modo simulación. Tu simulación es esto: una capacidad de pruebas, un usuario dentro del grupo, otro fuera y el audit log. Cada evaluación, permitida o bloqueada, queda registrada." |
-
-> No actives nada en directo: tarda hasta 15 minutos y puede cambiar los permisos de las demos anteriores.
-
-**Respaldo:** capturas del PR y del evento de auditoría en las slides ocultas 11b y 11c.
-
----
-
-## 15:45–18:15 · Antes de activarlas
-
-### Slide 12 — Siete trampas (1,5')
+### Slide 11 — Siete trampas (1,5')
 
 | # | Trampa | Qué hacer |
 |---|---|---|
@@ -239,37 +221,37 @@ Y en un recuadro:
 
 > "La número cinco os va a doler. Muchísimos tenants españoles tienen sus capacidades en West Europe. Si es tu caso, hoy esto no te aplica, pero no esperes a que llegue para diseñar tus reglas."
 
-### Slide 13 — La checklist (1')
+### Slide 12 — La checklist (1')
 
 1. **Revisa la región** de tus capacidades.
 2. Activa el tenant setting **Policies (preview)** solo para el grupo de administración.
-3. Crea un **workspace de gobierno** dedicado, con acceso restringido y **conectado a Git**.
+3. Crea un **workspace de gobierno** dedicado y con acceso restringido para los policy sets.
 4. **Empieza por la compartición externa:** su valor por defecto es bloquear, así que cada regla solo abre una puerta controlada.
 5. Después, **creación de items en la capacidad de producción**, siempre con su regla R0.
 6. **Ajustes de workspace, lo último:** su valor por defecto es permisivo y un error bloquea el trabajo diario de los admins.
 7. **Documenta cada regla** (nombre, para quién, qué y dónde). En el JSON solo hay identificadores.
-8. Proceso de cambio: **PR → revisión → merge → activación con nombre → 15 min → audit log.**
+8. Proceso de cambio: **regla documentada → prueba fuera de producción → activación con nombre → 15 min → comprobación.**
 
 > "Y antes de todo esto, un paso que ninguna herramienta da por ti: acordar qué es producción, quién es dueño de cada workspace y con quién se pueden compartir datos fuera. Las políticas ejecutan decisiones. No las toman."
 
 ---
 
-## 18:15–19:30 · Cierre
+## 16:30–17:45 · Cierre
 
-**Slide 14 — Fondo oscuro:**
+**Slide 13 — Fondo oscuro:**
 
 > **Lo que no está en la lista, no pasa.**
 > Asegúrate de que tu lista dice lo que tu organización ha decidido.
 
-> "Hoy hemos visto tres listas: quién crea qué en producción, quién toca los ajustes de seguridad y qué datos salen y hacia dónde. Las tres se escriben igual: primero la regla que deja todo como estaba y después la que restringe. Y las tres viven en Git, con un PR, una activación con nombre y un audit log."
+> "Hoy hemos visto tres listas: quién crea qué en producción, quién toca los ajustes de seguridad y qué datos salen y hacia dónde. Las tres se escriben igual: primero la regla que deja todo como estaba y después la que restringe. Y las tres se activan igual: con nombre, con quince minutos de margen y nunca en mitad de un cierre."
 
 > "Tenéis el patrón de reglas y la checklist en el enlace del chat. Y otra vez: Cienciaterapia. Si esta sesión te ha ahorrado una tarde de sustos, esa tarde vale una donación. Feliz Navidad, y gracias."
 
 ---
 
-## 19:30–20:00 · Colchón
+## 17:45–20:00 · Preguntas
 
-Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no, cierra y contesta en el chat después.
+Contesta preguntas del chat (*Respuestas preparadas*). Si no hay ninguna, cierra antes y sigue en el chat después.
 
 ---
 
@@ -297,13 +279,13 @@ Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no
 | Tenant settings | *Policies (preview)* activado para `sg-fs-plataforma`. *External data sharing* activado para `sg-fs-marketing-partners`. Tipos de item de la demo 1 permitidos | |
 | Grupos | `sg-fs-plataforma` (Nuria), `sg-fs-ingenieria-datos` (David), `sg-fs-marketing-partners` (Laura) | |
 | Personas | **Nuria S.** (admin de Fabric y de `FS-PROD`) · **David L.** (ingeniero de datos) · **Marta R.** (e-commerce: Contributor en `FS-Ventas-Prod` y Admin en `FS-Ecommerce-Sandbox`) · **Laura C.** (Marketing: Contributor en `FS-Marketing-Prod`) | Nuria, David y Marta vienen del escenario del Bizz Summit. Laura es nueva |
-| Workspaces en `FS-PROD` | `FS-Ventas-Prod`, `FS-Stock-Prod`, `FS-Marketing-Prod`, `FS-Ecommerce-Sandbox`, `FS-Gobierno` | `FS-Gobierno` solo para Plataforma, conectado a Git |
+| Workspaces en `FS-PROD` | `FS-Ventas-Prod`, `FS-Stock-Prod`, `FS-Marketing-Prod`, `FS-Ecommerce-Sandbox`, `FS-Gobierno` | `FS-Gobierno` solo para Plataforma |
 | Items | `LH_Campanas_Marketing` (tabla `campanas_resultados`) en `FS-Marketing-Prod` | Datos del caso FraSoHome |
 | Policy sets | `ps_fs_capacidad_prod` (ámbito: capacidad `FS-PROD`): item creation. `ps_fs_tenant` (ámbito: tenant): workspace settings + external data sharing | Nombres sin espacios: el editor no los admite |
 | Destinatario externo | `@agenciabrisa.onmicrosoft.com` | Para que la agencia acepte de verdad hace falta un segundo tenant. En la demo basta con crear la compartición |
-| Repo Git | `frasohome-gobierno-fabric`, con un PR abierto que añade `@agenciaporto.onmicrosoft.com` | |
+| Agencia no aprobada | `@agenciaporto.onmicrosoft.com` | Se bloquea en el paso 5 de la demo 3 |
 
-**Orden de las pestañas:** slides · Nuria/`FS-Gobierno` · Marta/`FS-Ventas-Prod` · Marta/`FS-Ecommerce-Sandbox` · David/`FS-Ventas-Prod` · Marta/ajustes del sandbox · Laura/`FS-Marketing-Prod` · repo/PR · Policies center · búsqueda de auditoría.
+**Orden de las pestañas:** slides · Nuria/`FS-Gobierno` · Marta/`FS-Ventas-Prod` · Marta/`FS-Ecommerce-Sandbox` · David/`FS-Ventas-Prod` · Marta/ajustes del sandbox · Laura/`FS-Marketing-Prod`.
 
 > Si hace falta algún script para sembrar el tenant o llamar a la API, va en `C:\dev\christmas-power-data-platform\2026\`, no en este repositorio.
 
@@ -311,7 +293,7 @@ Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no
 
 - **−1'15"**: la demo 2 se queda solo en la slide 9.
 - **−1'**: en la demo 1, quitar el paso 6 (David crea el lakehouse) y dejar solo el bloqueo del Eventhouse.
-- **−45"**: en la demo 4, quitar el Policies center (paso 3).
+- **−45"**: en la demo 3, quitar el paso 5 (agencia de Oporto).
 - **Nunca recortar:** la slide 2 (la lista), la regla R0 de la demo 1, el bloqueo por dominio de la demo 3, la trampa de la región y la frase final.
 
 ---
@@ -351,8 +333,7 @@ Si sobra tiempo, contesta una pregunta del chat (*Respuestas preparadas*). Si no
 - [ ] **Compartición externa y tenant setting:** comprobar qué pasa con el tenant setting *External data sharing* desactivado y la política activa. Las fuentes difieren: Microsoft dice que puede permitirla *el tenant setting o la regla*, y otras fuentes dicen que la política lo sustituye.
 - [ ] **Nombres exactos** de los ajustes gobernables en la política de ajustes de workspace.
 - [ ] **Mensaje que ve el usuario** al quedar bloqueado en cada demo. Haz una captura en el ensayo y léelo tal cual en directo.
-- [ ] **Cómo serializa Git un policy set** (ficheros y estructura), para preparar el diff del PR.
-- [ ] Si **editar las reglas de un policy set ya activo** (por Git o desde el editor) exige volver a activarlo.
+- [ ] Si **editar las reglas de un policy set ya activo** (desde el editor o por API) exige volver a activarlo.
 - [ ] **Nombre de las operaciones** de evaluación en el audit log y su latencia real.
 - [ ] Que la **lista de regiones no soportadas** no haya cambiado.
 - [ ] Que no haya un estado GA o nuevas políticas después de Ignite (17–20 nov).
