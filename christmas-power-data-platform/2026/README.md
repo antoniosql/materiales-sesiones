@@ -12,11 +12,21 @@
 ## Estructura
 
 - `entrada/cfp/` — datos de la convocatoria
+- `entrada/plantilla/` — plantilla oficial de speakers (Plantilla_Speakers_CPDP_2026.pptx)
+- `entrada/branding/` — banner de la sesión y QR de feedback
 - `generado/01_propuesta-sessionize.md` — título, descripción y metadatos para enviar
+- `generado/02_guion-sesion.md` — guion minuto a minuto con las cuatro demos
+- `generado/03_slides.md` — contenido de cada slide y notas del orador
+- `generado/04_demos-paso-a-paso.md` — preparación y ejecución detallada de las cuatro demos
+- `generado/05_presentacion-fabric-policies.pptx` — presentación sobre la plantilla oficial (copia en OneDrive)
 
 ## Estado
 
 - [x] Título y descripción redactados
-- [ ] Enviado a Sessionize
-- [ ] Aceptada
-- [ ] Revisar estado de Fabric Policies (preview) antes de montar demos
+- [x] Enviado a Sessionize
+- [x] Aceptada · título final: «Gobierna Microsoft Fabric con las nuevas Fabric Policies»
+- [x] Guion minuto a minuto (02_guion-sesion.md)
+- [x] Slides, paso a paso de demos y presentación (03, 04, 05)
+- [ ] Pegar capturas del ensayo en las slides ocultas 15b y 15c
+- [ ] Montar tenant y grabar clips de respaldo
+- [ ] Revisar el Anexo B del guion antes del 11 de diciembre

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/policySet/definition/1.0.0/schema.json",
+  "properties": {
+    "scope": {
+      "type": "Tenant"
+    }
+  },
+  "policyRules": [
+    {
+      "displayName": "W0-resto-de-ajustes",
+      "description": "Los admins de workspace siguen editando todos los ajustes salvo cifrado y red de salida.",
+      "policy": "WorkspaceSettingsEditing",
+      "conditions": [
+        {
+          "type": "Dynamic",
+          "targetProperty": "workspaceSettingsEditing.settingType",
+          "predicate": {
+            "operator": "NoneOf",
+            "values": ["Encryption", "OutboundNetworking"]
+          }
+        }
+      ],
+      "effects": [{ "type": "Allow" }]
+    },
+    {
+      "displayName": "W1-plataforma-seguridad",
+      "description": "Solo Plataforma cambia el cifrado (CMK) y la proteccion de red de salida.",
+      "policy": "WorkspaceSettingsEditing",
+      "conditions": [
+        {
+          "type": "Dynamic",
+          "targetProperty": "principal.groups.id",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{grupo:sg-fs-plataforma}}"]
+          }
+        },
+        {
+          "type": "Dynamic",
+          "targetProperty": "workspaceSettingsEditing.settingType",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["Encryption", "OutboundNetworking"]
+          }
+        }
+      ],
+      "effects": [{ "type": "Allow" }]
+    },
+    {
+      "displayName": "E1-marketing-a-agencia",
+      "description": "Marketing comparte datos etiquetados como General desde FS-Marketing-Prod con la agencia.",
+      "policy": "ExternalDataSharing",
+      "conditions": [
+        {
+          "type": "Dynamic",
+          "targetProperty": "principal.groups.id",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{grupo:sg-fs-marketing-partners}}"]
+          }
+        },
+        {
+          "type": "Dynamic",
+          "targetProperty": "workspace.id",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{workspace:FS-Marketing-Prod}}"]
+          }
+        },
+        {
+          "type": "Dynamic",
+          "targetProperty": "item.sensitivityLabel.id",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{etiqueta:General}}"]
+          }
+        },
+        {
+          "type": "Dynamic",
+          "targetProperty": "externalDataShareRecipient.emailDomain",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{agencia:dominio}}"]
+          }
+        }
+      ],
+      "effects": [{ "type": "Allow" }]
+    }
+  ]
+}

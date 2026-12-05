@@ -1,0 +1,106 @@
+# Escenario de las demos de Fabric Policies (FraSoHome): personas, grupos, workspaces, datos y políticas.
+#
+# Lo que depende de TU entorno (tenant, capacidad, agencia, GitHub...) no se cambia aquí: va en .env
+# (copia .env.example a .env). Este fichero lo lee con ${VARIABLE}:
+#   ${VAR}            obligatoria: falla si no está definida
+#   ${VAR:-defecto}   opcional: usa 'defecto' si no está definida o está vacía
+# Las variables de entorno del sistema tienen prioridad sobre las de .env.
+
+tenant:
+  dominio: ${FS_TENANT_DOMINIO}
+  id: ${FS_TENANT_ID:-}                         # opcional: GUID del tenant (si no, se usa el dominio)
+  ubicacion_uso: ${FS_UBICACION_USO:-ES}        # usageLocation de los usuarios (necesario para licencias)
+  licencia_sku: ${FS_LICENCIA_SKU:-POWER_BI_STANDARD}   # Microsoft Fabric (Free). Se asigna si el tenant la tiene
+
+auth:
+  # Cliente público con el que se piden los tokens. Por defecto, el de Azure CLI.
+  client_id: ${FS_CLIENT_ID:-04b07795-8ddb-461a-bbee-02f9e1bf7b46}
+
+capacidad:
+  nombre: ${FS_CAPACIDAD_NOMBRE}
+  regiones_no_soportadas: [West Europe, North Europe, West US]
+  # Opcional: para que Nuria (y tú) seáis administradores de la capacidad desde Azure.
+  # Si falta alguno de los tres, este paso se salta y el ejecutor debe ser ya admin de la capacidad.
+  azure:
+    subscription_id: ${FS_AZURE_SUBSCRIPTION_ID:-}
+    resource_group: ${FS_AZURE_RESOURCE_GROUP:-}
+    nombre_recurso: ${FS_AZURE_CAPACIDAD_RECURSO:-}
+
+# Personas de la demo. El UPN final es <upn>@<tenant.dominio>.
+personas:
+  nuria: {upn: nuria.s, nombre: "Nuria S.", puesto: "Plataforma de datos", fabric_admin: true}
+  david: {upn: david.l, nombre: "David L.", puesto: "Ingeniería de datos"}
+  marta: {upn: marta.r, nombre: "Marta R.", puesto: "E-commerce"}
+  laura: {upn: laura.c, nombre: "Laura C.", puesto: "Marketing"}
+
+# Grupos de seguridad. incluir_ejecutor añade la cuenta que ejecuta el despliegue
+# (hace falta en sg-fs-plataforma porque el tenant setting de Policies se limita a ese grupo).
+grupos:
+  sg-fs-plataforma:         {miembros: [nuria], incluir_ejecutor: true}
+  sg-fs-ingenieria-datos:   {miembros: [david]}
+  sg-fs-marketing-partners: {miembros: [laura]}
+
+# Workspaces, todos en la capacidad de arriba. Los roles aceptan personas o grupos.
+workspaces:
+  FS-Ventas-Prod:
+    descripcion: "Producción · dominio Ventas"
+    roles: {marta: Contributor, david: Contributor, nuria: Viewer}
+  FS-Stock-Prod:
+    descripcion: "Producción · dominio Supply & Stock"
+    roles: {david: Contributor, nuria: Viewer}
+  FS-Marketing-Prod:
+    descripcion: "Producción · Marketing y fidelización"
+    roles: {laura: Member, nuria: Viewer}
+  FS-Ecommerce-Sandbox:
+    descripcion: "Sandbox del equipo de e-commerce"
+    roles: {marta: Admin, nuria: Viewer}
+  FS-Gobierno:
+    descripcion: "Plataforma · policy sets de Fabric (conectado a Git)"
+    roles: {nuria: Admin}
+
+# Lakehouses con datos sintéticos de FraSoHome y la etiqueta que deben llevar.
+lakehouses:
+  - {nombre: LH_Campanas_Marketing,    workspace: FS-Marketing-Prod, etiqueta: General,      tabla: campanas_resultados}
+  - {nombre: LH_Clientes_Fidelizacion, workspace: FS-Marketing-Prod, etiqueta: Confidencial, tabla: clientes_fidelizacion}
+
+# GUID de las etiquetas de Purview. Vacíos = se leen de .cache/etiquetas.json, que genera 00-etiquetas.ps1.
+etiquetas:
+  General: ${FS_ETIQUETA_GENERAL_ID:-}
+  Confidencial: ${FS_ETIQUETA_CONFIDENCIAL_ID:-}
+
+agencia:
+  dominio: ${FS_AGENCIA_DOMINIO}                              # tenant de demo que hace de agencia
+  destinatario: ${FS_AGENCIA_DESTINATARIO:-laura.agencia}     # parte local del correo del destinatario
+  tenant_id: ${FS_AGENCIA_TENANT_ID:-}                        # opcional: GUID del tenant de la agencia
+  dominio_pr: ${FS_AGENCIA_DOMINIO_PR:-agenciaporto.onmicrosoft.com}   # el dominio que añade el PR de la demo 4
+  dominio_no_autorizado: ${FS_DOMINIO_NO_AUTORIZADO:-gmail.com}
+
+# Tenant settings. Se buscan por título (sin distinguir mayúsculas). 'grupos' es el mínimo que
+# debe incluir el setting. Si ya está activado para toda la organización, no se toca.
+tenant_settings:
+  - {titulo: "Policies (preview)", grupos: [sg-fs-plataforma]}
+  - {titulo: "External data sharing", grupos: [sg-fs-marketing-partners]}
+  - {titulo: "Allow users to apply sensitivity labels for content"}
+  - {titulo: "Configure workspace-level outbound network rules"}
+  - {titulo: "Users can create Fabric items"}
+
+politicas:
+  workspace: FS-Gobierno
+  modo: ${FS_POLITICAS_MODO:-auto}      # auto: definición del item y, si la rechaza, API de reglas · definicion · reglas
+  permitir_reemplazo: ${FS_POLITICAS_PERMITIR_REEMPLAZO:-true}   # reemplaza otro policy set activo en el mismo ámbito
+  sets:
+    - {nombre: ps_fs_capacidad_prod, ambito: Capacity, plantilla: politicas/ps_fs_capacidad_prod.json}
+    - {nombre: ps_fs_tenant,         ambito: Tenant,   plantilla: politicas/ps_fs_tenant.json}
+
+git:
+  habilitado: ${FS_GIT_HABILITADO:-true}
+  propietario: ${FS_GITHUB_PROPIETARIO:-}             # usuario u organización de GitHub (obligatorio si habilitado)
+  repositorio: ${FS_GITHUB_REPOSITORIO:-frasohome-gobierno-fabric}
+  rama: ${FS_GITHUB_RAMA:-main}
+  directorio: ${FS_GITHUB_DIRECTORIO:-/fabric}
+  conexion_fabric: ${FS_FABRIC_CONEXION_GIT:-frasohome-github}   # nombre de la conexión de Fabric con el PAT
+  connection_id: ${FS_FABRIC_CONNECTION_ID:-}                    # opcional: usa una conexión que ya exista
+  # El PAT se lee de GITHUB_TOKEN (en .env o en el entorno) o de `gh auth token`.
+  pr:
+    rama: demo/agencia-porto
+    titulo: "Añadir la agencia de Oporto a E1"

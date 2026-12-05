@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/policySet/definition/1.0.0/schema.json",
+  "properties": {
+    "scope": {
+      "type": "Capacity"
+    }
+  },
+  "policyRules": [
+    {
+      "displayName": "R0-resto-de-la-capacidad",
+      "description": "Fuera de los workspaces de produccion de Ventas y Stock, todo sigue como antes.",
+      "policy": "ItemCreation",
+      "conditions": [
+        {
+          "type": "Dynamic",
+          "targetProperty": "workspace.id",
+          "predicate": {
+            "operator": "NoneOf",
+            "values": ["{{workspace:FS-Ventas-Prod}}", "{{workspace:FS-Stock-Prod}}"]
+          }
+        }
+      ],
+      "effects": [{ "type": "Allow" }]
+    },
+    {
+      "displayName": "R1-ingenieria-datos-prod",
+      "description": "En produccion de Ventas y Stock, solo Ingenieria de Datos crea lakehouses, notebooks, pipelines y warehouses.",
+      "policy": "ItemCreation",
+      "conditions": [
+        {
+          "type": "Dynamic",
+          "targetProperty": "principal.groups.id",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{grupo:sg-fs-ingenieria-datos}}"]
+          }
+        },
+        {
+          "type": "Dynamic",
+          "targetProperty": "workspace.id",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["{{workspace:FS-Ventas-Prod}}", "{{workspace:FS-Stock-Prod}}"]
+          }
+        },
+        {
+          "type": "Dynamic",
+          "targetProperty": "item.type",
+          "predicate": {
+            "operator": "AnyOf",
+            "values": ["Lakehouse", "Notebook", "DataPipeline", "Warehouse"]
+          }
+        }
+      ],
+      "effects": [{ "type": "Allow" }]
+    }
+  ]
+}
