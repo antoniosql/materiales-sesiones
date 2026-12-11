@@ -20,7 +20,7 @@
 
 ### Una semana antes
 
-- [ ] `.env` con el **dominio real** del tenant de demo (`frasohome.onmicrosoft.com` no existe como tenant), la capacidad y el tenant de la agencia.
+- [ ] `.env` con el **dominio real** del tenant de demo la capacidad y el tenant de la agencia.
 - [ ] `python desplegar.py` hasta que todo salga con `=`, y apunta los avisos.
 - [ ] `python ensayar.py --login`: login de cada persona en una **ventana privada** (las contraseñas están en `.secrets/personas.json`).
 - [ ] `python ensayar.py` con **los 9 pasos en OK**. Si algo sale FALLO o REVISAR, mira `.cache/ensayo-*.json`.
