@@ -100,12 +100,12 @@ Solo hace falta si quieres que Nuria aparezca como administradora de la capacida
 
 En [app.fabric.microsoft.com](https://app.fabric.microsoft.com): **Settings (⚙) → Admin portal → Tenant settings**. Usa el buscador de la parte superior para encontrar cada uno.
 
-| Tenant setting | Cómo dejarlo |
-|---|---|
-| **Policies (preview)** | *Enabled* → *Specific security groups* → `sg-fs-plataforma` |
-| **External data sharing** | *Enabled* → *Specific security groups* → `sg-fs-marketing-partners` |
-| **Configure workspace-level outbound network rules** | *Enabled* para toda la organización |
-| **Users can create Fabric items** | *Enabled* para toda la organización |
+| Tenant setting                                       | Cómo dejarlo                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| **Policies (preview)**                               | *Enabled* → *Specific security groups* → `sg-fs-plataforma`         |
+| **External data sharing**                            | *Enabled* → *Specific security groups* → `sg-fs-marketing-partners` |
+| **Configure workspace-level outbound network rules** | *Enabled* para toda la organización                                 |
+| **Users can create Fabric items**                    | *Enabled* para toda la organización                                 |
 
 > **Regla de oro:** si un setting ya está activado para toda la organización, **no lo restrinjas a un grupo**: afectarías a otros usuarios del tenant. Si ya está activado para otros grupos, **añade** el de la demo sin quitar los que hay.
 

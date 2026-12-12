@@ -19,6 +19,9 @@
 - `generado/03_slides.md` — contenido de cada slide y notas del orador
 - `generado/04_demos-paso-a-paso.md` — preparación y ejecución detallada de las cuatro demos
 - `generado/05_presentacion-fabric-policies.pptx` — presentación sobre la plantilla oficial (copia en OneDrive)
+- `generado/06_demos-montaje-interfaz.md` — montaje y ensayo del tenant desde el interfaz, sin scripts
+- `demo-fabric-policies/` — scripts de despliegue y ensayo de las demos, y las políticas como código
+- [`demo-fabric-policies/politicas-y-escenarios.md`](demo-fabric-policies/politicas-y-escenarios.md) — qué hace cada policy set y qué escenario cubre cada demo para cada persona
 
 ## Estado
 
