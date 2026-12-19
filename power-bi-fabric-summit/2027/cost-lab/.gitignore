@@ -1,0 +1,8 @@
+config.json
+state.json
+.auth/
+evidence/
+activity.log
+__pycache__/
+.venv/
+tests/_lake/

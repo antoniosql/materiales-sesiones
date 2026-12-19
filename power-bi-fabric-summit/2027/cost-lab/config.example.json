@@ -1,0 +1,87 @@
+{
+  "_comment": "Copia este fichero a config.json y rellena los valores. config.json no se versiona.",
+
+  "tenant_id": "<tenant-guid-de-frasohome>",
+  "tenant_domain": "frasohome.onmicrosoft.com",
+  "timezone": "Romance Standard Time",
+  "lab_owner": "admin@frasohome.onmicrosoft.com",
+
+  "azure": {
+    "subscription_id": "<subscription-guid>",
+    "resource_group": "rg-fsh-costlab",
+    "location": "westeurope",
+    "capacity_admins": ["admin@frasohome.onmicrosoft.com"],
+    "budget": {
+      "name": "budget-fsh-costlab",
+      "amount_usd": 600,
+      "start_date": "2027-01-01",
+      "end_date": "2027-03-31",
+      "alert_emails": ["admin@frasohome.onmicrosoft.com"]
+    },
+    "tags": {
+      "owner": "antonio",
+      "cost-center": "eventos-dataging",
+      "expires": "2027-03-01",
+      "purpose": "power-bi-fabric-summit-2027-cost-lab"
+    }
+  },
+
+  "capacities": {
+    "prod":    { "name": "fshlabprod",    "sku": "F4" },
+    "monitor": { "name": "fshlabmonitor", "sku": "F2" }
+  },
+
+  "users": {
+    "laura":   "laura.p@frasohome.onmicrosoft.com",
+    "marta":   "marta.f@frasohome.onmicrosoft.com",
+    "ivan":    "ivan.t@frasohome.onmicrosoft.com",
+    "partner": "consultor.externo@frasohome.onmicrosoft.com"
+  },
+
+  "domains": ["Ventas", "Finanzas", "Supply & Stock", "Clientes & Fidelizacion", "Corporativo"],
+
+  "workspaces": [
+    { "key": "bronze",      "name": "FSH-Ventas-Bronze",          "capacity": "prod",    "domain": "Ventas",   "sin": "referencia",         "lakehouse": "lh_bronze" },
+    { "key": "silver",      "name": "FSH-Ventas-Silver",          "capacity": "prod",    "domain": "Ventas",   "sin": "referencia",         "lakehouse": "lh_silver" },
+    { "key": "gold",        "name": "FSH-Ventas-Gold",            "capacity": "prod",    "domain": "Ventas",   "sin": "referencia",         "lakehouse": "lh_gold",      "viewers": ["laura", "ivan"], "contributors": ["partner"] },
+    { "key": "p1dead",      "name": "P1-Migrado-Comercial",       "capacity": "prod",    "domain": null,       "sin": "M0 contenido muerto migrado" },
+    { "key": "curso1",      "name": "Curso-Fabric-Alumno01",      "capacity": "prod",    "domain": null,       "sin": "M1 resto de formacion" },
+    { "key": "curso2",      "name": "Curso-Fabric-Alumno02",      "capacity": "prod",    "domain": null,       "sin": "M1 resto de formacion" },
+    { "key": "curso3",      "name": "Curso-Fabric-Alumno03",      "capacity": "prod",    "domain": null,       "sin": "M1 resto de formacion" },
+    { "key": "mkt",         "name": "FSH-Ventas-Marketing",       "capacity": "prod",    "domain": null,       "sin": "M2 copia del modelo (viva)", "viewers": ["laura"] },
+    { "key": "tiendas",     "name": "FSH-Ventas-Tiendas",         "capacity": "prod",    "domain": null,       "sin": "M2 copia del modelo (muerta)" },
+    { "key": "ecom",        "name": "FSH-Ventas-Ecommerce",       "capacity": "prod",    "domain": null,       "sin": "M2 copia del modelo (muerta)" },
+    { "key": "finanzas",    "name": "FSH-Finanzas-Cierre",        "capacity": "prod",    "domain": "Finanzas", "sin": "M3 cierre con recargas completas", "lakehouse": "lh_finanzas", "viewers": ["marta"] },
+    { "key": "rtpoc",       "name": "POC-RealTime-Afluencia",     "capacity": "prod",    "domain": null,       "sin": "M4 piloto siempre encendido" },
+    { "key": "copilotpoc",  "name": "POC-Copilot",                "capacity": "prod",    "domain": null,       "sin": "M4 Copilot facturado en prod" },
+    { "key": "sandbox",     "name": "Sandbox-Stock-Prototipo",    "capacity": "prod",    "domain": null,       "sin": "M4 notebook cada 15 min con sesion ociosa", "lakehouse": "lh_sandbox" },
+    { "key": "partner",     "name": "Partner-Integraciones",      "capacity": "prod",    "domain": "Ventas",   "sin": "M5 unico admin externo",  "lakehouse": "lh_partner", "partner_owned": true },
+    { "key": "onelakelab",  "name": "FSH-OneLake-Lab",            "capacity": "prod",    "domain": "Ventas",   "sin": "OneLake gemelas",          "lakehouse": "lh_onelake_lab" },
+    { "key": "monitor",     "name": "FSH-Monitorizacion",         "capacity": "monitor", "domain": "Corporativo", "sin": "instrumentacion" }
+  ],
+
+  "scale": {
+    "ventas_rows": 50000000,
+    "arrivals_rows_per_hour": 20000,
+    "unmaintained_files_per_append": 8,
+    "unmaintained_files_per_day_partition": 2,
+    "import_model_rows": 400000,
+    "stock_prototype_hold_seconds": 300,
+    "finance_close_minutes": 90,
+    "finance_close_dates": ["2027-01-25", "2027-01-26", "2027-01-27"]
+  },
+
+  "schedule_window": {
+    "start": "2027-01-11T00:00:00",
+    "end":   "2027-02-08T00:00:00"
+  },
+
+  "playwright": {
+    "reports": {
+      "laura": ["<url-informe-ventas-gold>", "<url-informe-marketing>"],
+      "marta": ["<url-informe-finanzas-cierre>"],
+      "ivan":  ["<url-informe-ventas-gold>"]
+    },
+    "seconds_per_report": 25
+  }
+}
